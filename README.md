@@ -108,6 +108,14 @@ mission-wp-agentic-harness/
 
 ---
 
+## Operational Accounts & Project Context
+
+- **Website Operator Gmail (Antigravity Plugin Workflows):** `${OPERATOR_EMAIL}` — primary connected Gmail plugin account for cross-session admin drafts, legal review follow-ups, and form verification.
+- **Church Administrator Email (Live Site & Form Notifications):** `missionchurch1@gmail.com` — public contact address and live Fluent Forms `#3` notification recipient.
+- **Legacy Form Submissions Preservation:** `FMS Forms Plugin` remains intentionally **deactivated** (not deleted) so historical `Apostle's Hour Questions` and `Prayer Team Signup` submissions stay intact in WordPress until archived/exported, while the four zero-usage legacy plugins (`Ekklesia360`, `Galleries by Angie Makes`, `Ultimate Twitter Feeds`, and `Visual Bible Verse of the Day Widget`) have been removed.
+
+---
+
 ## Security Hygiene
 
 No API keys, WordPress credentials, OAuth refresh tokens, or HMAC secrets are committed to this repository. Runtime secrets (`MISSION_APPROVAL_SECRET`, `MISSION_CHURCH_GEMINI_API_KEY`, `MISSION_GMAIL_*`) live exclusively inside **Google Cloud Secret Manager** (`<GCP_PROJECT_ID>`) and WordPress server configuration.

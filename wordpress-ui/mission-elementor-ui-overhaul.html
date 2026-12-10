@@ -1138,6 +1138,122 @@
     gap: 8px;
   }
 
+  .elementor-2231 .elementor-element-7e47c1fa .elementor-widget-html > .elementor-widget-container {
+    margin: 0 !important;
+    width: 100%;
+  }
+
+  .mc-nuggets-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    width: 100%;
+  }
+
+  .mc-nuggets-reels {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    width: 100%;
+  }
+
+  @media (max-width: 960px) {
+    .mc-nuggets-reels {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 767px) {
+    .mc-nuggets-reels {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .mc-nugget-card {
+    background: #ffffff;
+    border: 1px solid var(--mc-border);
+    border-top: 3px solid var(--mc-gold);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(35, 16, 20, 0.07);
+    display: flex;
+    flex-direction: column;
+  }
+
+  @media (min-width: 860px) {
+    .mc-nugget-featured {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      align-items: stretch;
+    }
+  }
+
+  .mc-nugget-media {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #14090b;
+    overflow: hidden;
+  }
+
+  .mc-nugget-media.is-portrait {
+    aspect-ratio: 9 / 16;
+  }
+
+  .mc-nugget-media iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+  }
+
+  .mc-nugget-body {
+    padding: 18px 20px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    justify-content: center;
+  }
+
+  .mc-nugget-badge {
+    display: inline-block;
+    align-self: flex-start;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.45px;
+    text-transform: uppercase;
+    color: var(--mc-burgundy);
+    background: var(--mc-burgundy-soft);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+
+  .mc-nugget-card h4 {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.3;
+    color: var(--mc-burgundy-deep);
+  }
+
+  .mc-nugget-featured h4 {
+    font-size: 22px;
+  }
+
+  .mc-nugget-card p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--mc-ink);
+  }
+
+  .mc-nugget-actions {
+    margin-top: auto;
+    padding-top: 8px;
+  }
+
   .page-id-2231 .e-tabs-header,
   .page-id-2231 .e-tabs-items-wrapper {
     background: #ffffff !important;
@@ -2156,6 +2272,17 @@
             if (/\|\s*$/.test(txt)) {
               el.textContent = txt.replace(/\|\s*$/, "").trim();
             }
+          });
+        }
+      } catch (e) {}
+
+      // About Mission: clear stuck entrance animation classes on Pastor Mitchell photo & quote
+      try {
+        if (p === "/about-mission/") {
+          document.querySelectorAll(".elementor-element-77b83cec, .elementor-element-1f62cdeb").forEach(function (el) {
+            el.classList.remove("elementor-invisible", "animated", "slideInRight", "slideInLeft");
+            el.style.visibility = "visible";
+            el.style.opacity = "1";
           });
         }
       } catch (e) {}
