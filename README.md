@@ -96,6 +96,7 @@ mission-wp-agentic-harness/
 │   ├── wordpress-publisher.js                       # Calendar/flyer Gemini triage, privacy redaction, dual images & WP bridge client
 │   └── sync-pipeline.js                             # Gmail Watch, BAND ingest, approval emailer & recurring-event filter
 └── reports/
+    ├── mission-church-living-dashboard.html         # Continuously updated Living Project Dashboard (live site links, follow-ups & archive)
     └── deactivated-plugins-and-drafts-report.html   # Interactive HTML audit report with plugin homepage URLs & draft preview links
 ```
 
