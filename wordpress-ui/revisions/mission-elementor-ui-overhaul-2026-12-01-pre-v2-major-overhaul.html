@@ -1,0 +1,1664 @@
+<style id="mission-cloud-ui-polish">
+  :root {
+    --mc-burgundy: #7e151c;
+    --mc-burgundy-deep: #521016;
+    --mc-burgundy-dark: #3b0a10;
+    --mc-burgundy-soft: #f9f1f2;
+    --mc-gold: #c9a23f;
+    --mc-gold-bright: #e6c76e;
+    --mc-gold-soft: #fbf6e8;
+    --mc-ink: #231b20;
+    --mc-muted: #5d5159;
+    --mc-surface: #ffffff;
+    --mc-tint: #faf7f5;
+    --mc-border: #eadfe1;
+  }
+
+  /* =========================================================
+     0. OVERRIDE LEGACY KIT 1735 BLUE/ORANGE WITH BURGUNDY & GOLD
+     ========================================================= */
+  .elementor-kit-1735 {
+    --e-global-color-primary: #7e151c;
+    --e-global-color-accent: #c9a23f;
+    --ang_color_accent_primary: #7e151c;
+    --ang_color_accent_secondary: #c9a23f;
+  }
+
+  body.elementor-kit-1735 .elementor-widget-container :where(a:not(.elementor-button):not(.elementor-item):not(.elementor-sub-item):not(.mc-pill-link):not(.mc-nav-brand):not(.mc-injected-link)) {
+    color: var(--mc-burgundy) !important;
+    transition: color 0.15s ease;
+  }
+
+  body.elementor-kit-1735 .elementor-widget-container :where(a:not(.elementor-button):not(.elementor-item):not(.elementor-sub-item):not(.mc-pill-link):not(.mc-nav-brand):not(.mc-injected-link)):hover {
+    color: var(--mc-burgundy-deep) !important;
+  }
+
+  body.elementor-kit-1735 .elementor-widget-slides .elementor-widget-container a,
+  body.elementor-kit-1735 .mc-hero-slider a {
+    color: var(--mc-gold-bright) !important;
+  }
+
+  body.elementor-kit-1735 .elementor-widget-slides .elementor-widget-container a:hover,
+  body.elementor-kit-1735 .mc-hero-slider a:hover {
+    color: #ffffff !important;
+  }
+
+  .elementor-kit-1735 .elementor-view-default .elementor-icon-box-icon .elementor-icon,
+  .elementor-kit-1735 .elementor-icon-list-icon,
+  .elementor-kit-1735 .elementor-icon {
+    color: var(--mc-burgundy) !important;
+    fill: var(--mc-burgundy) !important;
+  }
+
+  .elementor-kit-1735 a.elementor-button,
+  .elementor-kit-1735 .elementor-button {
+    background-color: var(--mc-burgundy) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(201, 162, 63, 0.35) !important;
+    border-radius: 999px !important;
+    transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+  }
+
+  .elementor-kit-1735 a.elementor-button:hover,
+  .elementor-kit-1735 .elementor-button:hover {
+    background-color: var(--mc-burgundy-deep) !important;
+    border-color: var(--mc-gold) !important;
+    color: #ffffff !important;
+  }
+
+  .elementor-kit-1735 .elementor-button .elementor-button-icon,
+  .elementor-kit-1735 .elementor-button .elementor-icon {
+    color: inherit !important;
+    fill: inherit !important;
+  }
+
+  .elementor-kit-1735 .elementor-accordion .elementor-tab-title:not(.elementor-active),
+  .elementor-kit-1735 .elementor-accordion .elementor-tab-title:not(.elementor-active) a {
+    color: var(--mc-ink) !important;
+  }
+
+  .elementor-kit-1735 .elementor-accordion .elementor-tab-title.elementor-active,
+  .elementor-kit-1735 .elementor-accordion .elementor-tab-title.elementor-active a,
+  .elementor-accordion .elementor-accordion-icon {
+    color: var(--mc-burgundy) !important;
+  }
+
+  /* =========================================================
+     1. GLOBAL HEADER & NAVIGATION PARITY (BURGUNDY & GOLD)
+     ========================================================= */
+  header.elementor-top-section,
+  header.elementor-top-section.ang-section-padding-initial,
+  header.elementor-top-section.ang-section-padding-no,
+  nav.elementor-top-section {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  body.mc-slider-mounted header.elementor-top-section,
+  body.mc-slider-mounted header.elementor-top-section > .elementor-container {
+    min-height: 0 !important;
+    height: auto !important;
+  }
+
+  body.mc-slider-mounted header.elementor-top-section .elementor-widget-spacer {
+    display: none !important;
+  }
+
+  .elementor-2212 .elementor-element.elementor-element-3fb153c0 > .elementor-container {
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+
+  body.mc-slider-mounted header.elementor-top-section + section,
+  .elementor-2991 .elementor-element-4f1261e,
+  .elementor-2924 .elementor-element-5bc4f167,
+  .elementor-2234 .elementor-element-62a0dc42 {
+    margin-top: 0 !important;
+  }
+
+  header.elementor-top-section > .elementor-container > .elementor-column > .elementor-widget-wrap,
+  nav.elementor-top-section > .elementor-container > .elementor-column > .elementor-widget-wrap,
+  header.elementor-top-section > .elementor-container > .elementor-column > .elementor-element-populated,
+  nav.elementor-top-section > .elementor-container > .elementor-column > .elementor-element-populated {
+    display: flex !important;
+    flex-direction: column !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .elementor-widget-nav-menu.elementor-global-2833,
+  header.elementor-top-section .elementor-widget-nav-menu,
+  .mc-injected-topbar {
+    order: -10 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    background: linear-gradient(180deg, #5d1118 0%, #480c12 100%) !important;
+    border-bottom: 2px solid var(--mc-gold) !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    position: relative !important;
+    z-index: 120 !important;
+    box-shadow: 0 4px 18px rgba(35, 16, 20, 0.16) !important;
+  }
+
+  .elementor-widget-nav-menu.elementor-global-2833 > .elementor-widget-container,
+  header.elementor-top-section .elementor-widget-nav-menu > .elementor-widget-container {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 16px;
+    width: 100% !important;
+    max-width: 1280px !important;
+    margin: 0 auto !important;
+    padding: 10px 20px !important;
+    position: static !important;
+  }
+
+  /* Brand Identity inside Top App Bar */
+  .mc-nav-brand {
+    order: -1;
+    display: inline-flex !important;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none !important;
+    flex-shrink: 0;
+    color: #ffffff !important;
+    line-height: 1.15;
+  }
+
+  .mc-nav-brand-crest {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: rgba(201, 162, 63, 0.16);
+    border: 1px solid rgba(230, 199, 110, 0.55);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .mc-nav-brand-text {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+  }
+
+  .mc-nav-brand-title {
+    color: #ffffff !important;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+  }
+
+  .mc-nav-brand-sub {
+    color: var(--mc-gold-bright) !important;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 420px) {
+    .mc-nav-brand-sub {
+      display: none;
+    }
+  }
+
+  /* Desktop Main Menu Links */
+  .elementor-widget-nav-menu .elementor-nav-menu--main {
+    order: 2;
+    margin-left: auto;
+  }
+
+  .elementor-widget-nav-menu .elementor-nav-menu--main .elementor-nav-menu {
+    align-items: center;
+    gap: 2px;
+  }
+
+  .elementor-widget-nav-menu .elementor-nav-menu--main .elementor-item {
+    font-weight: 600 !important;
+    font-size: 14.5px !important;
+    color: rgba(255, 255, 255, 0.94) !important;
+    padding: 9px 14px !important;
+    border-radius: 8px !important;
+    letter-spacing: 0.2px;
+    transition: background 0.16s ease, color 0.16s ease;
+  }
+
+  .elementor-widget-nav-menu .elementor-nav-menu--main .elementor-item:hover,
+  .elementor-widget-nav-menu .elementor-nav-menu--main .elementor-item.elementor-item-active {
+    color: var(--mc-gold-bright) !important;
+    background: rgba(255, 255, 255, 0.1) !important;
+  }
+
+  .elementor-widget-nav-menu .elementor-nav-menu--main .elementor-item::after,
+  .elementor-widget-nav-menu .elementor-nav-menu--main .elementor-item::before {
+    background-color: var(--mc-gold-bright) !important;
+  }
+
+  .elementor-widget-nav-menu .elementor-nav-menu--main .elementor-item .sub-arrow {
+    color: inherit !important;
+  }
+
+  .elementor-widget-nav-menu .elementor-nav-menu--main a[href*="/give/"].elementor-item {
+    border: 1px solid rgba(230, 199, 110, 0.72) !important;
+    background: rgba(201, 162, 63, 0.18) !important;
+    color: #f8e49b !important;
+    border-radius: 999px !important;
+    padding: 8px 18px !important;
+    margin-left: 6px !important;
+  }
+
+  .elementor-widget-nav-menu .elementor-nav-menu--main a[href*="/give/"].elementor-item:hover {
+    background: var(--mc-gold) !important;
+    color: #2b070b !important;
+  }
+
+  /* Desktop Hover Submenus (ul.sub-menu ONLY) */
+  @media (min-width: 1025px) {
+    .elementor-widget-nav-menu .elementor-nav-menu--main li.menu-item-has-children {
+      position: relative !important;
+    }
+
+    .elementor-widget-nav-menu .elementor-nav-menu--main li.menu-item-has-children:hover > ul.sub-menu.elementor-nav-menu--dropdown,
+    .elementor-widget-nav-menu .elementor-nav-menu--main li.menu-item-has-children:focus-within > ul.sub-menu.elementor-nav-menu--dropdown {
+      display: block !important;
+      position: absolute !important;
+      top: 100% !important;
+      left: 0 !important;
+    }
+  }
+
+  .elementor-widget-nav-menu .elementor-nav-menu--main ul.sub-menu.elementor-nav-menu--dropdown {
+    background: #ffffff !important;
+    border-top: 2px solid var(--mc-gold) !important;
+    border-radius: 0 0 10px 10px !important;
+    box-shadow: 0 14px 30px rgba(35, 16, 20, 0.16) !important;
+    min-width: 200px !important;
+    padding: 6px 0 !important;
+    z-index: 260 !important;
+  }
+
+  .elementor-widget-nav-menu .elementor-nav-menu--main ul.sub-menu.elementor-nav-menu--dropdown a {
+    color: var(--mc-ink) !important;
+    font-weight: 600 !important;
+    font-size: 14px !important;
+    padding: 10px 18px !important;
+    justify-content: flex-start !important;
+  }
+
+  .elementor-widget-nav-menu .elementor-nav-menu--main ul.sub-menu.elementor-nav-menu--dropdown a:hover,
+  .elementor-widget-nav-menu .elementor-nav-menu--main ul.sub-menu.elementor-nav-menu--dropdown a.elementor-item-active {
+    color: var(--mc-burgundy) !important;
+    background: var(--mc-burgundy-soft) !important;
+  }
+
+  /* Mobile / Tablet Hamburger Toggle & Full-Width Drawer */
+  .elementor-widget-nav-menu .elementor-menu-toggle {
+    order: 3;
+    margin: 0 0 0 auto !important;
+    background: rgba(255, 255, 255, 0.1) !important;
+    border: 1px solid rgba(230, 199, 110, 0.58) !important;
+    border-radius: 8px !important;
+    color: var(--mc-gold-bright) !important;
+    padding: 7px 9px !important;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .elementor-widget-nav-menu .elementor-menu-toggle:hover,
+  .elementor-widget-nav-menu .elementor-menu-toggle.elementor-active {
+    background: rgba(201, 162, 63, 0.22) !important;
+    border-color: var(--mc-gold-bright) !important;
+  }
+
+  .elementor-widget-nav-menu .elementor-menu-toggle svg,
+  .elementor-widget-nav-menu .elementor-menu-toggle i {
+    color: var(--mc-gold-bright) !important;
+    fill: var(--mc-gold-bright) !important;
+  }
+
+  /* Scope strictly to mobile nav.elementor-nav-menu--dropdown.elementor-nav-menu__container */
+  body.elementor-kit-1735 .elementor-element.elementor-global-2833.elementor-widget-nav-menu nav.elementor-nav-menu--dropdown.elementor-nav-menu__container,
+  body.elementor-kit-1735 header.elementor-top-section .elementor-widget-nav-menu nav.elementor-nav-menu--dropdown.elementor-nav-menu__container {
+    position: absolute !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    top: 100% !important;
+    margin-top: 0 !important;
+    background: #ffffff !important;
+    border-bottom: 3px solid var(--mc-gold) !important;
+    box-shadow: 0 16px 34px rgba(35, 16, 20, 0.18) !important;
+    z-index: 250 !important;
+  }
+
+  .elementor-widget-nav-menu nav.elementor-nav-menu--dropdown.elementor-nav-menu__container a {
+    color: var(--mc-ink) !important;
+    font-weight: 600 !important;
+    font-size: 15px !important;
+    padding: 13px 24px !important;
+    border-bottom: 1px solid #f2e9eb !important;
+    border-inline-start: 0 !important;
+    background: transparent;
+  }
+
+  .elementor-widget-nav-menu nav.elementor-nav-menu--dropdown.elementor-nav-menu__container a:hover,
+  .elementor-widget-nav-menu nav.elementor-nav-menu--dropdown.elementor-nav-menu__container a.elementor-item-active {
+    background: var(--mc-burgundy-soft) !important;
+    color: var(--mc-burgundy) !important;
+  }
+
+  .elementor-widget-nav-menu nav.elementor-nav-menu--dropdown.elementor-nav-menu__container .sub-menu a {
+    background: var(--mc-tint) !important;
+    color: var(--mc-muted) !important;
+    font-size: 14px !important;
+    padding: 11px 24px !important;
+  }
+
+  /* Hide replaced legacy static banner + absolute heading on inner pages once slider mounts */
+  body.mc-slider-mounted .mc-legacy-hidden {
+    display: none !important;
+  }
+
+  /* Upgraded Injected Top Bar for Orphan Pages (/abundant-life-groups/, /privacy-policy-2/) */
+  .mc-injected-topbar-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 10px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .mc-injected-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 6px;
+    margin-left: auto;
+  }
+
+  .mc-injected-links a.mc-injected-link {
+    color: rgba(255, 255, 255, 0.94) !important;
+    text-decoration: none !important;
+    font-weight: 600;
+    font-size: 14px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .mc-injected-links a.mc-injected-link:hover,
+  .mc-injected-links a.mc-injected-link.is-active {
+    color: var(--mc-gold-bright) !important;
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  .mc-injected-links a.mc-injected-give {
+    border: 1px solid rgba(230, 199, 110, 0.72);
+    background: rgba(201, 162, 63, 0.18);
+    color: #f8e49b !important;
+    border-radius: 999px;
+    padding: 7px 16px;
+    margin-left: 4px;
+  }
+
+  .mc-injected-links a.mc-injected-give:hover {
+    background: var(--mc-gold);
+    color: #2b070b !important;
+  }
+
+  button.mc-injected-toggle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 38px;
+    margin-left: auto;
+    background: rgba(255, 255, 255, 0.1) !important;
+    border: 1px solid rgba(230, 199, 110, 0.58) !important;
+    border-radius: 8px !important;
+    color: var(--mc-gold-bright) !important;
+    cursor: pointer;
+    padding: 0 !important;
+    box-shadow: none !important;
+  }
+
+  @media (max-width: 1024px) {
+    button.mc-injected-toggle {
+      display: inline-flex !important;
+    }
+
+    .mc-injected-links {
+      display: none;
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 100%;
+      width: 100%;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+      margin: 0;
+      background: #ffffff;
+      border-bottom: 3px solid var(--mc-gold);
+      box-shadow: 0 16px 34px rgba(35, 16, 20, 0.18);
+      z-index: 250;
+    }
+
+    .mc-injected-topbar.is-open .mc-injected-links {
+      display: flex;
+    }
+
+    .mc-injected-links a.mc-injected-link {
+      color: var(--mc-ink) !important;
+      text-align: center;
+      padding: 13px 20px;
+      border-radius: 0;
+      border-bottom: 1px solid #f2e9eb;
+      font-size: 15px;
+    }
+
+    .mc-injected-links a.mc-injected-link:hover {
+      background: var(--mc-burgundy-soft);
+      color: var(--mc-burgundy) !important;
+    }
+
+    .mc-injected-links a.mc-injected-give {
+      border: none;
+      border-bottom: 1px solid #f2e9eb;
+      background: var(--mc-gold-soft);
+      color: var(--mc-burgundy) !important;
+      margin: 0;
+      border-radius: 0;
+    }
+  }
+
+  /* =========================================================
+     2. INNER-PAGE MULTI-PHOTO HERO SLIDER (HOMEPAGE PARITY)
+     ========================================================= */
+  .mc-hero-slider {
+    order: -5;
+    position: relative;
+    width: 100%;
+    height: clamp(300px, 40vw, 440px);
+    overflow: hidden;
+    background: #1e1720;
+    isolation: isolate;
+  }
+
+  .mc-hero-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.9s ease-in-out;
+    pointer-events: none;
+  }
+
+  .mc-hero-slide.is-active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .mc-hero-slide-bg {
+    position: absolute;
+    inset: -4%;
+    background-size: cover;
+    background-position: center 28%;
+    transform: scale(1.03);
+    transition: transform 6.2s ease-out;
+  }
+
+  .mc-hero-slide.is-active .mc-hero-slide-bg {
+    transform: scale(1.1);
+  }
+
+  .mc-hero-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      rgba(22, 10, 14, 0.36) 0%,
+      rgba(74, 13, 19, 0.56) 55%,
+      rgba(24, 10, 14, 0.8) 100%
+    );
+    z-index: 2;
+  }
+
+  .mc-hero-content {
+    position: relative;
+    z-index: 3;
+    height: 100%;
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 24px 56px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #ffffff;
+  }
+
+  .mc-hero-eyebrow {
+    display: inline-block;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: rgba(59, 10, 16, 0.52);
+    border: 1px solid rgba(230, 199, 110, 0.65);
+    color: #f6e088;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    backdrop-filter: blur(4px);
+  }
+
+  .mc-hero-title {
+    margin: 0 0 10px !important;
+    color: #ffffff !important;
+    font-size: clamp(28px, 4.2vw, 48px) !important;
+    font-weight: 800 !important;
+    line-height: 1.15 !important;
+    text-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+  }
+
+  .mc-hero-subtitle {
+    margin: 0;
+    max-width: 680px;
+    color: rgba(255, 255, 255, 0.92);
+    font-size: clamp(14px, 1.5vw, 17px);
+    line-height: 1.5;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  }
+
+  button.mc-hero-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 4;
+    width: 40px;
+    height: 40px;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    border: 1px solid rgba(230, 199, 110, 0.6) !important;
+    background: rgba(59, 10, 16, 0.62) !important;
+    color: #ffffff !important;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+  }
+
+  button.mc-hero-arrow:hover {
+    background: var(--mc-burgundy) !important;
+    border-color: var(--mc-gold-bright) !important;
+    transform: translateY(-50%) scale(1.06);
+  }
+
+  button.mc-hero-arrow.is-prev { left: 14px; }
+  button.mc-hero-arrow.is-next { right: 14px; }
+
+  .mc-hero-dots {
+    position: absolute;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 4;
+    display: flex;
+    gap: 8px;
+  }
+
+  button.mc-hero-dot {
+    width: 9px !important;
+    height: 9px !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    border-radius: 999px !important;
+    border: none !important;
+    background: rgba(255, 255, 255, 0.5) !important;
+    cursor: pointer;
+    transition: width 0.2s ease, background 0.2s ease;
+  }
+
+  button.mc-hero-dot.is-active {
+    width: 26px !important;
+    background: var(--mc-gold-bright) !important;
+  }
+
+  @media (max-width: 640px) {
+    .mc-hero-slider { height: 280px; }
+    .mc-hero-content { padding: 18px 44px; }
+    .mc-hero-eyebrow {
+      font-size: 9.5px;
+      letter-spacing: 1px;
+      padding: 4px 10px;
+      line-height: 1.35;
+      max-width: 92%;
+      margin-bottom: 8px;
+    }
+    button.mc-hero-arrow { width: 32px; height: 32px; font-size: 18px; }
+  }
+
+  /* =========================================================
+     3. GLOBAL SECTION RHYTHM, CARDS & TYPOGRAPHY POLISH
+     ========================================================= */
+  .elementor-section.elementor-section-boxed {
+    padding-top: clamp(24px, 3.2vw, 44px);
+    padding-bottom: clamp(24px, 3.2vw, 44px);
+  }
+
+  /* Homepage 4 quick-action icon boxes & Give icon cards */
+  .page-id-2212 .elementor-element-41d99165 .elementor-column > .elementor-widget-wrap,
+  .page-id-2234 .elementor-element-62a0dc42 .elementor-column > .elementor-widget-wrap {
+    background: #ffffff;
+    border: 1px solid var(--mc-border);
+    border-top: 3px solid var(--mc-gold);
+    border-radius: 14px;
+    padding: 20px 16px !important;
+    box-shadow: 0 4px 14px rgba(35, 16, 20, 0.05);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    height: 100%;
+  }
+
+  .elementor-2212 .elementor-element.elementor-element-4f712c5f {
+    margin-bottom: 0 !important;
+  }
+
+  @media (max-width: 767px) {
+    .elementor-2212 .elementor-element.elementor-element-41d99165 {
+      margin-top: 16px !important;
+    }
+  }
+
+  /* Prevent jarring mid-flight entrance animation overlap on /give/ & /ministries/ */
+  .elementor-2234 .elementor-element-62a0dc42 .elementor-container {
+    align-items: stretch !important;
+    padding: 28px 12px 12px !important;
+  }
+
+  @media (min-width: 768px) {
+    .page-id-2234 .elementor-element-62a0dc42 .elementor-column {
+      display: flex;
+    }
+  }
+
+  .elementor-2234 .elementor-element-233c8aeb,
+  .elementor-2234 .elementor-element-196f34c8,
+  .elementor-2234 .elementor-element-259be5b0,
+  .elementor-2235 .elementor-element-7660a5a1 {
+    opacity: 1 !important;
+    visibility: visible !important;
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .page-id-2212 .elementor-element-41d99165 .elementor-column > .elementor-widget-wrap:hover,
+  .page-id-2234 .elementor-element-62a0dc42 .elementor-column > .elementor-widget-wrap:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(35, 16, 20, 0.09);
+  }
+
+  /* News & Homepage post cards */
+  .elementor-posts-container .elementor-post {
+    background: #ffffff;
+    border: 1px solid var(--mc-border);
+    border-radius: 14px;
+    overflow: hidden;
+    padding-bottom: 18px;
+    box-shadow: 0 4px 16px rgba(35, 16, 20, 0.05);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .elementor-posts-container .elementor-post:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(35, 16, 20, 0.1);
+  }
+
+  .elementor-posts-container .elementor-post__text {
+    padding: 16px 18px 4px !important;
+  }
+
+  /* MEC slider framing */
+  .mec-skin-slider-container .mec-slider-t1-wrap {
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 10px 28px rgba(35, 16, 20, 0.08);
+  }
+
+  /* =========================================================
+     4. PAGE-SPECIFIC LAYOUT & CONTENT FIXES (ALL 14 PAGES)
+     ========================================================= */
+  /* /about-mission/: eliminate -87px desktop overhang on "We would love to meet you!" */
+  .elementor-2232 .elementor-element.elementor-element-5711a35c {
+    padding-top: 40px !important;
+  }
+
+  .elementor-2232 .elementor-element.elementor-element-2c073394 > .elementor-widget-container {
+    margin: 0 0 14px 0 !important;
+  }
+
+  .elementor-2232 .elementor-element.elementor-element-6f6efc0a > .elementor-element-populated {
+    margin: 0 !important;
+    padding: 16px 20px !important;
+  }
+
+  /* /im-new/: clear negative margin overlaps & polish accordion cards */
+  .elementor-2229 .elementor-element.elementor-element-6f9fecb4 > .elementor-widget-container,
+  .elementor-2229 .elementor-element.elementor-element-240741be,
+  .elementor-2229 .elementor-element.elementor-element-f994351 > .elementor-widget-container {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+  }
+
+  .elementor-2229 .elementor-accordion .elementor-accordion-item {
+    border: 1px solid var(--mc-border);
+    border-radius: 12px;
+    margin-bottom: 10px;
+    overflow: hidden;
+    background: #ffffff;
+  }
+
+  .elementor-2229 .elementor-accordion .elementor-tab-title {
+    padding: 16px 20px !important;
+    font-weight: 700;
+  }
+
+  /* /photo-gallery/: clear negative margin & eliminate lazy-load shrunk-white-box flash */
+  .elementor-2991 .elementor-element.elementor-element-4f1261e {
+    margin-top: 0 !important;
+    padding: 36px 16px 48px !important;
+  }
+
+  .page-id-2991 .e-gallery-container.e-gallery--lazyload .e-gallery-image {
+    filter: none !important;
+    transform: none !important;
+    transition: transform 0.35s ease !important;
+  }
+
+  .page-id-2991 .e-gallery-item {
+    border-radius: 14px !important;
+    overflow: hidden !important;
+    border: 1px solid var(--mc-border) !important;
+    box-shadow: 0 6px 18px rgba(35, 16, 20, 0.08) !important;
+    background: var(--mc-tint) !important;
+  }
+
+  .page-id-2991 .e-gallery-item:hover .e-gallery-image {
+    transform: scale(1.04) !important;
+  }
+
+  /* /mission-events/: clear negative margin & polish MEC filter controls */
+  .elementor-2924 .elementor-element.elementor-element-5bc4f167 {
+    margin-top: 0 !important;
+  }
+
+  .page-id-2924 .mec-search-form select {
+    height: 40px !important;
+    padding: 6px 28px 6px 12px !important;
+    border: 1px solid var(--mc-border) !important;
+    border-radius: 8px !important;
+    background-color: #ffffff !important;
+    color: var(--mc-ink) !important;
+  }
+
+  .page-id-2924 .mec-wrap .mec-color,
+  .page-id-2924 .mec-wrap .mec-color-hover:hover {
+    color: var(--mc-burgundy) !important;
+  }
+
+  .page-id-2924 .mec-wrap .mec-bg-color {
+    background-color: var(--mc-burgundy) !important;
+  }
+
+  /* /message-nuggets/: fix white-on-white inactive video playlist text & negative margins */
+  .elementor-2231 .elementor-element.elementor-element-7e47c1fa > .elementor-element-populated,
+  .elementor-2231 .elementor-element.elementor-element-8fec088 > .elementor-widget-container {
+    margin: 0 !important;
+  }
+
+  .page-id-2231 .e-tabs-header,
+  .page-id-2231 .e-tabs-items-wrapper {
+    background: #ffffff !important;
+    color: var(--mc-ink) !important;
+  }
+
+  .page-id-2231 .e-tabs-header .e-tabs-title,
+  .page-id-2231 .e-tab-title,
+  .page-id-2231 .e-tab-title .e-tab-title-text,
+  .page-id-2231 .e-tab-title .e-tab-title-text button,
+  .page-id-2231 .e-tab-title .e-tab-duration {
+    color: var(--mc-ink) !important;
+    text-shadow: none !important;
+    background: transparent !important;
+  }
+
+  .page-id-2231 .e-tab-title.e-active {
+    background: var(--mc-burgundy-soft) !important;
+    border-left: 3px solid var(--mc-burgundy) !important;
+  }
+
+  .page-id-2231 .e-tab-title.e-active .e-tab-title-text,
+  .page-id-2231 .e-tab-title.e-active .e-tab-title-text button,
+  .page-id-2231 .e-tab-title:hover .e-tab-title-text button {
+    color: var(--mc-burgundy) !important;
+    font-weight: 700 !important;
+  }
+
+  /* /prayer/: clear -128px quote overlap & style in calm burgundy + gold */
+  .elementor-2226 .elementor-element.elementor-element-50fa25aa > .elementor-widget-container {
+    margin: 0 0 24px 0 !important;
+    background: linear-gradient(135deg, #4a0d13 0%, #6b141c 100%) !important;
+    border-left: 4px solid var(--mc-gold) !important;
+    border-radius: 14px !important;
+    padding: 28px !important;
+    box-shadow: 0 10px 26px rgba(35, 16, 20, 0.12) !important;
+  }
+
+  body.elementor-kit-1735 .elementor-2226 .elementor-element.elementor-element-50fa25aa .elementor-widget-container a {
+    color: var(--mc-gold-bright) !important;
+  }
+
+  body.elementor-kit-1735 .elementor-2226 .elementor-element.elementor-element-50fa25aa .elementor-widget-container a:hover {
+    color: #ffffff !important;
+  }
+
+  .elementor-2226 .elementor-element.elementor-element-164b9767 > .elementor-element-populated,
+  .elementor-2226 .elementor-element.elementor-element-2e61c3cd {
+    margin: 0 !important;
+  }
+
+  /* /give/: clear mobile -12px horizontal overflow, card overlap & heading legibility */
+  .elementor-2234 .elementor-element.elementor-element-172d78ed > .elementor-widget-container,
+  .elementor-2234 .elementor-element.elementor-element-9cee07a > .elementor-widget-container,
+  .elementor-2234 .elementor-element.elementor-element-a6fba61 > .elementor-widget-container {
+    margin: 0 0 16px 0 !important;
+  }
+
+  @media (max-width: 767px) {
+    .page-id-2234 .elementor-element-62a0dc42 .elementor-column > .elementor-widget-wrap {
+      height: auto !important;
+      margin: 0 10px 16px !important;
+    }
+  }
+
+  .elementor-2234 .elementor-element.elementor-element-561f9943 {
+    padding-top: 28px !important;
+  }
+
+  .elementor-2234 .elementor-element.elementor-element-172d78ed .elementor-heading-title {
+    color: var(--mc-burgundy-deep) !important;
+    text-shadow: none !important;
+  }
+
+  /* /abundant-life-groups/: prevent long Zoom URLs from overflowing mobile */
+  .page-id-2867 a {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  /* Fix /ministries/ "Why We Serve" -30px overlap across all viewports */
+  .elementor-2235 .elementor-element-3ab1845,
+  .elementor-2235 .elementor-element-46abff3b {
+    margin-top: 0 !important;
+    padding-top: 6px !important;
+  }
+
+  .elementor-2235 .elementor-element-69ce0f79 .elementor-container {
+    row-gap: 24px;
+    align-items: center;
+  }
+
+  .elementor-2235 .elementor-element-7660a5a1 img {
+    border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(35, 16, 20, 0.08);
+  }
+
+  @media (max-width: 767px) {
+    .elementor-2235 .elementor-element-7660a5a1 {
+      margin-bottom: 12px !important;
+    }
+  }
+
+  /* Enriched Ministries accordion panels */
+  .elementor-2235 .elementor-accordion .elementor-accordion-item {
+    border: 1px solid var(--mc-border);
+    border-radius: 12px;
+    margin-bottom: 10px;
+    overflow: hidden;
+    background: #ffffff;
+  }
+
+  .elementor-2235 .elementor-accordion .elementor-tab-title {
+    padding: 16px 20px !important;
+    font-weight: 700;
+  }
+
+  .mc-ministry-panel {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    align-items: flex-start;
+    padding: 6px 4px 10px;
+  }
+
+  .mc-ministry-panel-media {
+    flex: 0 0 180px;
+    max-width: 220px;
+  }
+
+  .mc-ministry-panel-media img {
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+    float: none !important;
+    margin: 0 !important;
+    display: block;
+    box-shadow: 0 4px 14px rgba(35, 16, 20, 0.08);
+  }
+
+  .mc-ministry-panel-body {
+    flex: 1 1 260px;
+  }
+
+  .mc-ministry-meta {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--mc-burgundy);
+    background: var(--mc-burgundy-soft);
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+
+  .mc-ministry-panel-body p {
+    margin: 0 0 12px;
+    color: var(--mc-ink);
+    line-height: 1.6;
+  }
+
+  .mc-pill-link {
+    display: inline-block;
+    background: var(--mc-burgundy);
+    color: #ffffff !important;
+    text-decoration: none !important;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(201, 162, 63, 0.35);
+    transition: background 0.15s ease;
+  }
+
+  .mc-pill-link:hover {
+    background: var(--mc-burgundy-deep);
+  }
+
+  /* Give page tap-to-give button pills */
+  body.elementor-kit-1735.page-id-2234 .elementor-widget-container a[href*="cash.app"],
+  body.elementor-kit-1735.page-id-2234 .elementor-widget-container a[href*="venmo.com"] {
+    display: inline-block;
+    margin: 4px 8px 4px 0;
+    padding: 9px 18px;
+    border-radius: 999px;
+    background: var(--mc-burgundy) !important;
+    color: #ffffff !important;
+    font-weight: 700;
+    text-decoration: none !important;
+    border: 1px solid rgba(201, 162, 63, 0.4);
+    box-shadow: 0 4px 12px rgba(126, 21, 28, 0.16);
+  }
+
+  /* Contact page summary banner */
+  .mc-contact-banner {
+    max-width: 980px;
+    margin: 0 auto 24px;
+    padding: 20px 24px;
+    background: #ffffff;
+    border: 1px solid var(--mc-border);
+    border-top: 4px solid var(--mc-gold);
+    border-radius: 14px;
+    box-shadow: 0 6px 20px rgba(35, 16, 20, 0.05);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 16px;
+  }
+
+  .mc-contact-banner h4 {
+    margin: 0 0 4px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--mc-burgundy);
+  }
+
+  .mc-contact-banner p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--mc-ink);
+  }
+
+  /* Privacy policy readability */
+  .page-id-2724 .elementor-element-b8971d1 .elementor-widget-container {
+    max-width: 860px;
+    margin: 0 auto;
+    line-height: 1.7;
+  }
+
+  /* =========================================================
+     5. GLOBAL FOOTER PARITY, LOGO UNCLIP & BURGUNDY/GOLD THEME
+     ========================================================= */
+  footer.elementor-location-footer .elementor-element-6acf3bca,
+  .elementor-2592 .elementor-element.elementor-element-6acf3bca {
+    margin: 0 !important;
+    padding: 44px 20px 36px !important;
+    border-top: 3px solid var(--mc-gold) !important;
+    background: linear-gradient(180deg, #430c12 0%, #2b070b 100%) !important;
+    color: rgba(255, 255, 255, 0.9) !important;
+  }
+
+  footer.elementor-location-footer .elementor-element-6acf3bca .elementor-widget-wrap {
+    align-items: center !important;
+    text-align: center !important;
+    gap: 6px;
+  }
+
+  footer.elementor-location-footer .elementor-element-f6e4034 img,
+  .elementor-2592 .elementor-element.elementor-element-f6e4034 img {
+    width: min(280px, 80vw) !important;
+    max-width: 280px !important;
+    height: auto !important;
+    object-fit: contain !important;
+    border-radius: 10px !important;
+    border: 1px solid rgba(230, 199, 110, 0.38) !important;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28) !important;
+    margin: 0 auto 14px !important;
+    display: block !important;
+  }
+
+  footer.elementor-location-footer .elementor-element-6acf3bca h1,
+  footer.elementor-location-footer .elementor-element-6acf3bca h2,
+  footer.elementor-location-footer .elementor-element-6acf3bca h3,
+  footer.elementor-location-footer .elementor-element-6acf3bca h4,
+  footer.elementor-location-footer .elementor-element-6acf3bca h5,
+  footer.elementor-location-footer .elementor-element-6acf3bca h6,
+  footer.elementor-location-footer .elementor-element-6acf3bca p,
+  footer.elementor-location-footer .elementor-element-6acf3bca span {
+    color: rgba(255, 255, 255, 0.92) !important;
+  }
+
+  body.elementor-kit-1735 footer.elementor-location-footer .elementor-element-6acf3bca .elementor-widget-container a {
+    color: var(--mc-gold-bright) !important;
+    text-decoration: none;
+  }
+
+  body.elementor-kit-1735 footer.elementor-location-footer .elementor-element-6acf3bca .elementor-widget-container a:hover {
+    color: #ffffff !important;
+    text-decoration: underline;
+  }
+
+  /* Neutralize accidental drop-cap class on footer contact info */
+  footer.elementor-location-footer .elementor-element-a7be4d1 .elementor-drop-cap {
+    display: none !important;
+  }
+
+  footer.elementor-location-footer .elementor-element-a7be4d1 p:first-of-type::first-letter {
+    float: none !important;
+    font-size: inherit !important;
+    line-height: inherit !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  footer.elementor-location-footer .elementor-element-20870746 p:empty,
+  footer.elementor-location-footer .elementor-element-20870746 p:last-child:has(br:only-child) {
+    display: none;
+  }
+</style>
+
+<script id="mission-cloud-ui-overhaul-script">
+  (function () {
+    var P = {
+      sanctuary: "https://missionchurchcooljc.com/wp-content/uploads/2026/11/00_cover_sanctuary_worship_1920x1080-1.jpg",
+      unityGroup: "https://missionchurchcooljc.com/wp-content/uploads/2026/11/01_unity_sanctuary_group_portrait.jpg",
+      altarPrayer: "https://missionchurchcooljc.com/wp-content/uploads/2026/11/02_unity_altar_prayer_laying_hands-1.jpg",
+      handsLifted: "https://missionchurchcooljc.com/wp-content/uploads/2026/11/03_unity_congregation_hands_lifted_2048x1152_wide-1.jpg",
+      leadership: "https://missionchurchcooljc.com/wp-content/uploads/2026/11/04_unity_leadership_communion_honors.jpg",
+      backpack: "https://missionchurchcooljc.com/wp-content/uploads/2026/11/06_compassion_backpack_giveaway_families-1.jpg",
+      counseling: "https://missionchurchcooljc.com/wp-content/uploads/2026/11/08_compassion_prayer_counseling_ministry.jpg",
+      mothersPews: "https://missionchurchcooljc.com/wp-content/uploads/2026/11/11_fellowship_mothers_and_babies_pews.jpg",
+      sundayDinner: "https://missionchurchcooljc.com/wp-content/uploads/2026/11/14_fellowship_hall_family_sunday_dinner-1.jpg",
+      outdoorPicnic: "https://missionchurchcooljc.com/wp-content/uploads/2026/11/15_fellowship_outdoor_sunday_school_picnic-1.jpg",
+      praiseChoir: "https://missionchurchcooljc.com/wp-content/uploads/2026/11/16_joy_praise_team_and_choir-1.jpg",
+      youthAltar: "https://missionchurchcooljc.com/wp-content/uploads/2026/11/17_joy_youth_and_children_altar.jpg",
+      brotherhood: "https://missionchurchcooljc.com/wp-content/uploads/2026/11/20_joy_brotherhood_ministry_honors-1.jpg",
+      choirGold: "https://missionchurchcooljc.com/wp-content/uploads/2026/11/bonus_21_choir_worship_in_gold-1.jpg",
+      youthPlugged: "https://missionchurchcooljc.com/wp-content/uploads/2026/11/bonus_22_plugged_in_youth_fellowship.jpg",
+      sisterhood: "https://missionchurchcooljc.com/wp-content/uploads/2026/11/bonus_23_sisterhood_week_fellowship.jpg",
+      exterior: "https://missionchurchcooljc.com/wp-content/uploads/2026/11/church_exterior.jpg",
+      pastor: "https://missionchurchcooljc.com/wp-content/uploads/2026/11/pastor_mitchell.jpg"
+    };
+
+    var PAGE_SLIDERS = {
+      "/about-mission/": {
+        eyebrow: "Welcome to Mission Church COOLJC",
+        title: "About Us",
+        subtitle: "Standing together in Apostolic faith, love, and community in Somerville since our founding.",
+        slides: [P.sanctuary, P.unityGroup, P.pastor, P.exterior, P.leadership]
+      },
+      "/im-new/": {
+        eyebrow: "Plan Your First Sunday With Us",
+        title: "I'm New Here",
+        subtitle: "10:00 AM Prayer · 10:30 AM Sunday School · 12:00 PM Worship Service at 130 Highland Ave.",
+        slides: [P.exterior, P.mothersPews, P.sundayDinner, P.sanctuary, P.unityGroup]
+      },
+      "/photo-gallery/": {
+        eyebrow: "Come Together · Stay Together · Work Together",
+        title: "Photo Gallery",
+        subtitle: "Worship moments, community outreach, and fellowship across our Mission Church family.",
+        slides: [P.handsLifted, P.choirGold, P.outdoorPicnic, P.sisterhood, P.brotherhood]
+      },
+      "/church-community-news/": {
+        eyebrow: "Latest Church Announcements",
+        title: "Church News",
+        subtitle: "Stay informed on upcoming fellowships, building fund milestones, and ministry highlights.",
+        slides: [P.unityGroup, P.backpack, P.sundayDinner, P.praiseChoir, P.handsLifted]
+      },
+      "/mission-events/": {
+        eyebrow: "2026 Theme · Moving In Obedience",
+        title: "Mission Events",
+        subtitle: "Worship services, weekly prayer lines, community pantry dates, and district gatherings.",
+        slides: [P.praiseChoir, P.altarPrayer, P.youthPlugged, P.leadership, P.sanctuary]
+      },
+      "/message-nuggets/": {
+        eyebrow: "Biblical Encouragement & Short Devotionals",
+        title: "Message Nuggets",
+        subtitle: "Bite-sized Gospel encouragement and worship highlights to strengthen your week.",
+        slides: [P.handsLifted, P.pastor, P.altarPrayer, P.choirGold, P.sanctuary]
+      },
+      "/ministries/": {
+        eyebrow: "Serving Christ & Our Somerville Neighbors",
+        title: "Our Ministries",
+        subtitle: "Every gift has a place — discover how to serve alongside our departments and outreach teams.",
+        slides: [P.backpack, P.sisterhood, P.brotherhood, P.youthAltar, P.sundayDinner]
+      },
+      "/prayer/": {
+        eyebrow: "1 John 5:14 · Pray Without Ceasing",
+        title: "Prayer Ministry",
+        subtitle: "Sunday Sanctuary Prayer (10:00 AM) · Monday Pastor's Prayer (6:30 AM) · Tue–Thu Prayer Line (7:00 AM).",
+        slides: [P.altarPrayer, P.counseling, P.sanctuary, P.handsLifted]
+      },
+      "/give/": {
+        eyebrow: "Stewardship & Generosity · Luke 6:38",
+        title: "Ways to Give",
+        subtitle: "Thank you for cheerfully sowing into the ministry, outreach, and mission of Christ's church.",
+        slides: [P.sanctuary, P.backpack, P.exterior, P.leadership]
+      },
+      "/contact/": {
+        eyebrow: "130 Highland Ave, Somerville, MA 02143",
+        title: "Contact Us",
+        subtitle: "Reach our pastoral office, submit an inquiry, or connect with our care and welcome team.",
+        slides: [P.exterior, P.unityGroup, P.mothersPews, P.counseling]
+      },
+      "/privacy-policy/": {
+        eyebrow: "Transparency & Data Care",
+        title: "Privacy Policy",
+        subtitle: "How Mission Church Of Our Lord Jesus Christ safeguards visitor and member information.",
+        slides: [P.exterior, P.sanctuary, P.handsLifted]
+      },
+      "/privacy-policy-2/": {
+        eyebrow: "Navigate Mission Church COOLJC",
+        title: "Site Map",
+        subtitle: "Quick directory to pages, ministries, sermons, events, and community news.",
+        slides: [P.exterior, P.sanctuary, P.unityGroup]
+      },
+      "/abundant-life-groups/": {
+        eyebrow: "Midweek Study & Fellowship",
+        title: "Small Groups & Bible Study",
+        subtitle: "Connect midweek in Scripture study, prayer, and encouragement with our church family.",
+        slides: [P.handsLifted, P.unityGroup, P.youthPlugged, P.altarPrayer]
+      }
+    };
+
+    var MINISTRY_COPY = {
+      "Women's Department": {
+        meta: "Sisterhood · Fellowship & Prayer",
+        desc: "Empowering women of all ages to grow in the grace and knowledge of Christ through sisterhood fellowship, dedicated prayer gatherings, and annual Women's Council celebration services.",
+        ctaLabel: "See Upcoming Events",
+        ctaHref: "https://missionchurchcooljc.com/mission-events/"
+      },
+      "Men's Department": {
+        meta: "Brotherhood · Discipleship & Service",
+        desc: "Strengthening Christian men as servant-leaders in their homes, workplaces, and congregation through Brotherhood workshops, mutual accountability, and hands-on church stewardship.",
+        ctaLabel: "Connect With Us",
+        ctaHref: "https://missionchurchcooljc.com/contact/"
+      },
+      "Youth Department": {
+        meta: "ABYPU · Next Generation",
+        desc: "Raising up young believers in joyful worship, Biblical foundation, and community through ABYPU Quarterly Youth Services, youth fellowship nights, and leadership development.",
+        ctaLabel: "View Youth News",
+        ctaHref: "https://missionchurchcooljc.com/church-community-news/"
+      },
+      "Sunday School Department": {
+        meta: "Sundays · 10:30 AM",
+        desc: "Interactive Bible study classes for children, teens, and adults every Sunday morning before worship, equipping saints of every generation to live out God's Word.",
+        ctaLabel: "Plan Your Sunday Visit",
+        ctaHref: "https://missionchurchcooljc.com/im-new/"
+      },
+      "Shepherd's Kitchen": {
+        meta: "1st Saturday Monthly · 9:15 AM – 10:45 AM",
+        desc: "Our community food pantry at 130 Highland Ave sharing fresh groceries, warm hospitality, and prayerful care with Somerville families and neighbors every first Saturday.",
+        ctaLabel: "View Pantry Schedule",
+        ctaHref: "https://missionchurchcooljc.com/mission-events/"
+      },
+      "Tabitha's Closet": {
+        meta: "Community Clothing Outreach",
+        desc: "Providing clean, new and gently used seasonal clothing with dignity and compassion to individuals and families throughout Somerville and Greater Boston.",
+        ctaLabel: "Inquire or Donate",
+        ctaHref: "https://missionchurchcooljc.com/contact/"
+      },
+      "Abundant Life Groups": {
+        meta: "Tuesday Bible Study (7:30 PM on Zoom)",
+        desc: "Our midweek discipleship rhythm brings the Mission Church family together Tuesday evenings at 7:30 PM on Zoom to dive deeply into Scripture, ask questions, and pray together.",
+        ctaLabel: "Check Zoom Schedule",
+        ctaHref: "https://missionchurchcooljc.com/mission-events/"
+      },
+      "Prayer Ministry": {
+        meta: "Sun 10 AM · Mon 6:30 AM · Tue–Thu 7 AM",
+        desc: "Interceding faithfully for our church, families, city, and world during Sunday pre-service Sanctuary Prayer and our live weekday Zoom prayer gatherings.",
+        ctaLabel: "Submit a Prayer Request",
+        ctaHref: "https://missionchurchcooljc.com/prayer/"
+      },
+      "Usher Board": {
+        meta: "Sundays · Sanctuary Hospitality",
+        desc: "Welcoming first-time guests and church members with a warm smile, assisting with seating, parking guidance, and orderly flow throughout our Sunday worship services.",
+        ctaLabel: "Volunteer to Serve",
+        ctaHref: "https://missionchurchcooljc.com/contact/"
+      },
+      "Allied Health": {
+        meta: "Holistic Wellness & Health Fairs",
+        desc: "Caring for the whole person—body, mind, and spirit—through community wellness education, annual health fairs, and preventative health support for our congregation and neighbors.",
+        ctaLabel: "Reach Care Team",
+        ctaHref: "https://missionchurchcooljc.com/contact/"
+      }
+    };
+
+    function normPath(pathname) {
+      var p = (pathname || "/").toLowerCase();
+      if (!p.endsWith("/")) p += "/";
+      return p;
+    }
+
+    function createBrandHtml() {
+      return (
+        '<a class="mc-nav-brand" href="https://missionchurchcooljc.com/" aria-label="Mission Church COOLJC Home">' +
+        '<span class="mc-nav-brand-crest" aria-hidden="true">' +
+        '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+        '<path d="M10.5 3H13.5V8.5H19V11.5H13.5V21H10.5V11.5H5V8.5H10.5V3Z" fill="#e6c76e"/>' +
+        "</svg>" +
+        "</span>" +
+        '<span class="mc-nav-brand-text">' +
+        '<span class="mc-nav-brand-title">Mission Church</span>' +
+        '<span class="mc-nav-brand-sub">COOLJC · Somerville</span>' +
+        "</span>" +
+        "</a>"
+      );
+    }
+
+    function injectNavBrand() {
+      document
+        .querySelectorAll(
+          ".elementor-widget-nav-menu.elementor-global-2833 > .elementor-widget-container, header.elementor-top-section .elementor-widget-nav-menu > .elementor-widget-container"
+        )
+        .forEach(function (container) {
+          if (container.querySelector(".mc-nav-brand")) return;
+          container.insertAdjacentHTML("afterbegin", createBrandHtml());
+        });
+    }
+
+    function ensureTopNavAndSlider() {
+      injectNavBrand();
+
+      var p = normPath(window.location.pathname);
+      if (p === "/") return;
+
+      var topHeader = document.querySelector("header.elementor-top-section, header.elementor-section");
+      var topWrap = topHeader
+        ? topHeader.querySelector(".elementor-column > .elementor-widget-wrap")
+        : null;
+
+      // Ensure orphan pages (/abundant-life-groups/, /privacy-policy-2/) get matching header nav
+      var existingNav = topWrap ? topWrap.querySelector(".elementor-widget-nav-menu") : null;
+      var injectedBar = null;
+      if (!existingNav && document.body) {
+        injectedBar = document.querySelector(".mc-injected-topbar");
+        if (!injectedBar) {
+          injectedBar = document.createElement("nav");
+          injectedBar.className = "mc-injected-topbar";
+          injectedBar.setAttribute("aria-label", "Primary Menu");
+          injectedBar.innerHTML =
+            '<div class="mc-injected-topbar-inner">' +
+            createBrandHtml() +
+            '<button type="button" class="mc-injected-toggle" aria-expanded="false" aria-label="Menu Toggle">' +
+            '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+            '<path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>' +
+            "</svg>" +
+            "</button>" +
+            '<div class="mc-injected-links">' +
+            '<a class="mc-injected-link" href="https://missionchurchcooljc.com/">Home</a>' +
+            '<a class="mc-injected-link" href="https://missionchurchcooljc.com/about-mission/">About</a>' +
+            '<a class="mc-injected-link" href="https://missionchurchcooljc.com/im-new/">I\u2019m New</a>' +
+            '<a class="mc-injected-link" href="https://missionchurchcooljc.com/photo-gallery/">Photo Gallery</a>' +
+            '<a class="mc-injected-link" href="https://missionchurchcooljc.com/church-community-news/">News</a>' +
+            '<a class="mc-injected-link" href="https://missionchurchcooljc.com/mission-events/">Mission Events</a>' +
+            '<a class="mc-injected-link" href="https://missionchurchcooljc.com/ministries/">Ministries</a>' +
+            '<a class="mc-injected-link" href="https://missionchurchcooljc.com/prayer/">Prayer</a>' +
+            '<a class="mc-injected-link" href="https://missionchurchcooljc.com/contact/">Contact</a>' +
+            '<a class="mc-injected-link mc-injected-give" href="https://missionchurchcooljc.com/give/">Give</a>' +
+            "</div>" +
+            "</div>";
+
+          if (topWrap) {
+            topWrap.insertBefore(injectedBar, topWrap.firstChild);
+          } else {
+            document.body.insertBefore(injectedBar, document.body.firstChild);
+          }
+
+          var toggleBtn = injectedBar.querySelector(".mc-injected-toggle");
+          if (toggleBtn) {
+            toggleBtn.addEventListener("click", function () {
+              var open = injectedBar.classList.toggle("is-open");
+              toggleBtn.setAttribute("aria-expanded", open ? "true" : "false");
+            });
+          }
+        }
+      } else if (existingNav && topWrap) {
+        topWrap.insertBefore(existingNav, topWrap.firstChild);
+      }
+
+      var cfg = PAGE_SLIDERS[p];
+      if (!cfg) return;
+      if (document.querySelector(".mc-hero-slider")) return;
+
+      if (topWrap) {
+        topWrap.querySelectorAll(".elementor-widget-image, .elementor-widget-heading").forEach(function (w) {
+          w.classList.add("mc-legacy-hidden");
+        });
+      }
+
+      // Hide legacy blue-wave stock hero on /privacy-policy-2/
+      var legacySiteMapHero = document.querySelector(".elementor-1629 .elementor-element-15e10a9d");
+      if (legacySiteMapHero) {
+        legacySiteMapHero.classList.add("mc-legacy-hidden");
+      }
+
+      var slider = document.createElement("section");
+      slider.className = "mc-hero-slider";
+      slider.setAttribute("aria-label", cfg.title + " Photo Slider");
+
+      var slidesHtml = cfg.slides
+        .map(function (src, idx) {
+          return (
+            '<div class="mc-hero-slide' +
+            (idx === 0 ? " is-active" : "") +
+            '">' +
+            '<div class="mc-hero-slide-bg" style="background-image:url(' +
+            src +
+            ')"></div>' +
+            "</div>"
+          );
+        })
+        .join("");
+
+      var dotsHtml = cfg.slides
+        .map(function (_, idx) {
+          return (
+            '<button type="button" class="mc-hero-dot' +
+            (idx === 0 ? " is-active" : "") +
+            '" aria-label="Slide ' +
+            (idx + 1) +
+            '" data-idx="' +
+            idx +
+            '"></button>'
+          );
+        })
+        .join("");
+
+      slider.innerHTML =
+        slidesHtml +
+        '<div class="mc-hero-scrim"></div>' +
+        '<div class="mc-hero-content">' +
+        '<span class="mc-hero-eyebrow">' +
+        cfg.eyebrow +
+        "</span>" +
+        '<h1 class="mc-hero-title">' +
+        cfg.title +
+        "</h1>" +
+        '<p class="mc-hero-subtitle">' +
+        cfg.subtitle +
+        "</p>" +
+        "</div>" +
+        '<button type="button" class="mc-hero-arrow is-prev" aria-label="Previous slide">\u2039</button>' +
+        '<button type="button" class="mc-hero-arrow is-next" aria-label="Next slide">\u203a</button>' +
+        '<div class="mc-hero-dots">' +
+        dotsHtml +
+        "</div>";
+
+      if (topWrap) {
+        var navEl = topWrap.querySelector(".elementor-widget-nav-menu, .mc-injected-topbar");
+        if (navEl && navEl.nextSibling) {
+          topWrap.insertBefore(slider, navEl.nextSibling);
+        } else {
+          topWrap.appendChild(slider);
+        }
+      } else if (injectedBar && injectedBar.parentNode) {
+        injectedBar.parentNode.insertBefore(slider, injectedBar.nextSibling);
+      } else {
+        return;
+      }
+
+      document.body.classList.add("mc-slider-mounted");
+
+      var cur = 0;
+      var slides = slider.querySelectorAll(".mc-hero-slide");
+      var dots = slider.querySelectorAll(".mc-hero-dot");
+      function showSlide(n) {
+        cur = (n + slides.length) % slides.length;
+        slides.forEach(function (el, i) {
+          el.classList.toggle("is-active", i === cur);
+        });
+        dots.forEach(function (el, i) {
+          el.classList.toggle("is-active", i === cur);
+        });
+      }
+      slider.querySelector(".is-prev").addEventListener("click", function () { showSlide(cur - 1); });
+      slider.querySelector(".is-next").addEventListener("click", function () { showSlide(cur + 1); });
+      dots.forEach(function (d) {
+        d.addEventListener("click", function () { showSlide(Number(d.getAttribute("data-idx") || 0)); });
+      });
+      setInterval(function () { showSlide(cur + 1); }, 5500);
+    }
+
+    function polishPagesContent() {
+      var p = normPath(window.location.pathname);
+
+      // Home: fix "Tabitha'sCloset" typo
+      try {
+        if (p === "/") {
+          document.querySelectorAll(".elementor-icon-box-title, h3").forEach(function (el) {
+            if (el.textContent && el.textContent.indexOf("Tabitha'sCloset") !== -1) {
+              el.textContent = el.textContent.replace("Tabitha'sCloset", "Tabitha's Closet");
+            }
+          });
+        }
+      } catch (e) {}
+
+      // Ministries: clear stuck entrance animation class & enrich empty accordion panels
+      try {
+        if (p === "/ministries/") {
+          document.querySelectorAll(".elementor-element-7660a5a1").forEach(function (el) {
+            el.classList.remove("elementor-invisible", "animated", "slideInRight");
+          });
+          document.querySelectorAll(".elementor-accordion-item").forEach(function (item) {
+            var titleEl = item.querySelector(".elementor-accordion-title");
+            var contentEl = item.querySelector(".elementor-tab-content");
+            if (!titleEl || !contentEl) return;
+            var key = titleEl.textContent.trim();
+            var info = MINISTRY_COPY[key];
+            if (!info || contentEl.querySelector(".mc-ministry-panel")) return;
+            if (contentEl.textContent.trim().length > 25) return;
+
+            var img = contentEl.querySelector("img");
+            var panel = document.createElement("div");
+            panel.className = "mc-ministry-panel";
+            var mediaDiv = document.createElement("div");
+            mediaDiv.className = "mc-ministry-panel-media";
+            if (img) mediaDiv.appendChild(img);
+
+            var bodyDiv = document.createElement("div");
+            bodyDiv.className = "mc-ministry-panel-body";
+            bodyDiv.innerHTML =
+              '<span class="mc-ministry-meta">' +
+              info.meta +
+              "</span>" +
+              "<p>" +
+              info.desc +
+              "</p>" +
+              '<a class="mc-pill-link" href="' +
+              info.ctaHref +
+              '">' +
+              info.ctaLabel +
+              " \u2192</a>";
+
+            if (img) panel.appendChild(mediaDiv);
+            panel.appendChild(bodyDiv);
+            contentEl.innerHTML = "";
+            contentEl.appendChild(panel);
+          });
+        }
+      } catch (e) {}
+
+      // Give: clear slideInDown animation & fix typos ("using and app" -> "using an app", "is build into" -> "is built into")
+      try {
+        if (p === "/give/") {
+          document.querySelectorAll(".elementor-element-233c8aeb, .elementor-element-196f34c8, .elementor-element-259be5b0").forEach(function (el) {
+            el.classList.remove("elementor-invisible", "animated", "slideInDown");
+          });
+          document.querySelectorAll(".elementor-icon-box-description").forEach(function (el) {
+            el.textContent = el.textContent
+              .replace(/\busing and app\b/gi, "using an app")
+              .replace(/\bis build into\b/gi, "is built into");
+          });
+        }
+      } catch (e) {}
+
+      // I'm New: update Abundant Life Groups subtitle to active Tuesday Night Bible Study
+      try {
+        if (p === "/im-new/") {
+          document.querySelectorAll(".elementor-icon-box-description").forEach(function (el) {
+            if (el.textContent && el.textContent.trim() === "Abundant Life Groups") {
+              el.textContent = "Tuesday Bible Study (Zoom · 7:30 PM)";
+            }
+          });
+        }
+      } catch (e) {}
+
+      // Prayer: clarify Monday 6:30 AM & weekly prayer schedule
+      try {
+        if (p === "/prayer/") {
+          document.querySelectorAll(".elementor-widget-text-editor p").forEach(function (el) {
+            if (el.textContent && el.textContent.indexOf("6 AM on Zoom") !== -1) {
+              el.textContent =
+                "We gather for Sanctuary Prayer every Sunday at 10:00 AM, Pastor's Morning Prayer on Mondays at 6:30 AM on Zoom, and our Weekly Prayer Line Tuesday\u2013Thursday at 7:00 AM on Zoom.";
+            }
+          });
+        }
+      } catch (e) {}
+
+      // Message Nuggets: upgrade http:// YouTube thumbnails to https://
+      try {
+        if (p === "/message-nuggets/") {
+          document.querySelectorAll("img[src^='http://img.youtube.com']").forEach(function (img) {
+            img.setAttribute("src", img.getAttribute("src").replace(/^http:\/\//, "https://"));
+          });
+        }
+      } catch (e) {}
+
+      // Contact: insert clean church info summary banner safely inside column wrap
+      try {
+        if (p === "/contact/") {
+          var container = document.querySelector(".elementor-element-c005a35 .elementor-widget-wrap");
+          if (container && !container.querySelector(".mc-contact-banner")) {
+            var banner = document.createElement("div");
+            banner.className = "mc-contact-banner";
+            banner.innerHTML =
+              "<div><h4>Visit Our Sanctuary</h4><p>130 Highland Avenue<br/>Somerville, MA 02143</p></div>" +
+              "<div><h4>Sunday Schedule</h4><p>10:00 AM Prayer \u00b7 10:30 AM Sunday School<br/>12:00 PM Sunday Worship</p></div>" +
+              "<div><h4>Direct Contact</h4><p>Phone: <a href='tel:6178636614'>(617) 863-6614</a><br/>Email: <a href='mailto:missionchurch1@gmail.com'>missionchurch1@gmail.com</a></p></div>";
+            container.insertBefore(banner, container.firstChild);
+          }
+        }
+      } catch (e) {}
+
+      // Global Footer fixes (clean logo alt/title, address capitalization, mailto:, © 2026)
+      try {
+        document.querySelectorAll("footer .elementor-element-f6e4034 img, img[src*='A61B900E']").forEach(function (img) {
+          img.setAttribute("alt", "Mission Church Of Our Lord Jesus Christ");
+          img.removeAttribute("title");
+          var parentLink = img.closest("a");
+          if (parentLink && parentLink.getAttribute("title") && parentLink.getAttribute("title").indexOf("A61B900E") !== -1) {
+            parentLink.removeAttribute("title");
+          }
+        });
+
+        document.querySelectorAll('a[href*="MISSIONCHURCH"], a[href*="missionchurch1"]').forEach(function (a) {
+          var href = a.getAttribute("href") || "";
+          if (href.toLowerCase().indexOf("mailto") === 0 && href.indexOf("mailto:") !== 0) {
+            a.setAttribute("href", "mailto:missionchurch1@gmail.com");
+          }
+        });
+
+        document.querySelectorAll("footer, .elementor-location-footer, .elementor-element-6acf3bca").forEach(function (ftr) {
+          ftr.querySelectorAll("h6").forEach(function (h) {
+            if (/130\s+highland\s+avenue/i.test(h.textContent)) {
+              h.textContent = "130 Highland Avenue, Somerville, MA 02143";
+            }
+          });
+          ftr.querySelectorAll("p").forEach(function (pEl) {
+            if (pEl.textContent.replace(/\u00a0/g, "").trim() === "" && !pEl.querySelector("img")) {
+              pEl.style.display = "none";
+            }
+            if (pEl.innerHTML && pEl.innerHTML.indexOf("2025") !== -1 && pEl.innerHTML.indexOf("All Rights Reserved") !== -1) {
+              pEl.innerHTML = pEl.innerHTML.replace(/©\s*2025\s*All Rights Reserved/gi, "© 2026 All Rights Reserved");
+            }
+          });
+        });
+      } catch (e) {}
+    }
+
+    function runAll() {
+      ensureTopNavAndSlider();
+      polishPagesContent();
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", runAll);
+    } else {
+      runAll();
+    }
+  })();
+</script>
