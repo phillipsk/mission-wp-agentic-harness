@@ -77,12 +77,103 @@
       "Preliminary 2027 Church Calendar"
     ]
   },
+  "mediaAssetLibrary": {
+    "bucket": "gs://<GCS_MEDIA_BUCKET>",
+    "project": "<GCP_PROJECT_ID>",
+    "region": "us-central1",
+    "strictlySeparateFromBibleBible": true,
+    "catalogPath": "context/media-asset-catalog.json",
+    "syncedCounts": {
+      "wpMediaArchive": 794,
+      "macDownloadsCurated": 293,
+      "placeholders": 6,
+      "totalObjects": 1094,
+      "totalSizeMiB": 926.25
+    }
+  },
+  "mediaPolicy": {
+    "noPeopleOrChildrenPhotosOnEventsOrPosts": true,
+    "flyerAndStockGraphicsOnly": true,
+    "matchEventAndPostFeaturedImage": true,
+    "replacePlaceholderIfOfficialFlyerEmailed": true,
+    "automatedCloudRunGeminiImageGenPaused": true,
+    "requireVisualThumbnailsInDashboard": true
+  },
+  "shepherdsKitchen": {
+    "wordpressMecEventId": 4153,
+    "stockMediaUrl": "https://missionchurchcooljc.com/wp-content/uploads/2023/07/Shepherds-Kitchen.jpeg",
+    "publicDistributionWindow": "9:15 AM - 10:45 AM (While Supplies Last)",
+    "volunteerSetupTime": "8:15 AM",
+    "repeatPattern": "Monthly - First Saturday (ends 2027-07-01)",
+    "jan2027Status": "Pending Confirmation - Live MEC #4153 generates Sat Jan 2, 2027 (day after New Year's Day), while published Dec 2026 Calendar prints January (TBA) and zero confirmation emails have arrived yet."
+  },
+  "january2027PreStagedAssets": {
+    "virtualFridayPrayer": {
+      "mecId": 5837,
+      "excludedDates": ["2026-12-25", "2027-01-01"],
+      "cadence": "1st & 3rd Fridays 8:00 PM"
+    },
+    "fourthTuesdayDividedPrayerRooms": {
+      "mecId": 5250,
+      "mecStatus": "publish",
+      "postId": 8393,
+      "postStatus": "future",
+      "scheduledFor": "2027-01-19T08:00:00-05:00",
+      "stockMediaId": 8394,
+      "optionalRefreshPlaceholder": "placeholders/prayer_rooms_flyer_refresh.jpg"
+    },
+    "separateBrotherhoodSisterhoodQuarterlyPrayers": {
+      "mecId": 8996,
+      "postId": 8997,
+      "status": "draft",
+      "date": "2027-01-08",
+      "combinedEventCheckEmailForLinks": true,
+      "featuredMediaId": null,
+      "candidatePlaceholders": [
+        "placeholders/brotherhood_sisterhood_jan8_opt1.jpg",
+        "placeholders/brotherhood_sisterhood_jan8_opt2.jpg"
+      ]
+    },
+    "pluggedInYouthFellowship": {
+      "mecId": 3736,
+      "postId": 8993,
+      "status": "draft",
+      "date": "2027-01-22",
+      "stockMediaId": 3935,
+      "optionalUpdatedDatePlaceholder": "placeholders/plugged_in_fellowship_jan22_2027.jpg"
+    },
+    "counselingMinistryPresentation": {
+      "mecId": 9000,
+      "postId": 9001,
+      "status": "draft",
+      "date": "2027-01-22",
+      "stockMediaId": 4625,
+      "alternateStockMediaId": 8508
+    },
+    "abypuQuarterlyYouthService": {
+      "mecId": 9003,
+      "postId": 9004,
+      "status": "draft",
+      "date": "2027-01-29",
+      "featuredMediaId": null,
+      "candidatePlaceholder": "placeholders/abypu_youth_jan29_placeholder.jpg"
+    },
+    "familyAndFriendsSunday": {
+      "mecId": 9006,
+      "postId": 9007,
+      "status": "draft",
+      "date": "2027-01-31",
+      "featuredMediaId": null,
+      "candidatePlaceholder": "placeholders/family_friends_winter_jan31.jpg"
+    }
+  },
   "fmsLegacyArchive": {
     "pluginSlug": "com.ministrybrands.forms/forms.php",
     "status": "deactivated",
     "localExportsDir": "<LOCAL_HOME>/Desktop/Church Website Antigravity convo/wp-backup-2026-11-18/fms-exports/",
     "apostlesHourCount": 9,
     "prayerTeamCount": 26,
+    "exportsCompleted": true,
     "neverCommitExportsToGit": true
   }
 }

@@ -15,5 +15,5 @@
 ## Direct Image & AI Visual Cost Structure
 - **Reusing existing WordPress Media Library assets (`2026/11/...`, `2026/12/...`):** **`$0.00`** extra API cost.
 - **Deterministic Branded SVG Banner Fallback (`wordpress-publisher.js`):** **`$0.00`** extra API cost.
-- **Interactive Antigravity `image-generator` (during chat):** Covered by your **Antigravity subscription/session usage** (`$0.00` direct Gemini Developer API charge).
-- **Cloud Run Automated `gemini-2.5-flash-image` API (`wordpress-publisher.js`):** Paid-tier Gemini Developer API rates (`$0.30 / 1M` input tokens, `$30.00 / 1M` image output tokens) ≈ **`$0.039` per standard generated image** (`~1,290` output tokens; **50% less / `~$0.02`** via Batch API).
+- **Interactive Antigravity `image-generator` (during chat):** Covered by your **Antigravity subscription/session usage** (`$0.00` direct Gemini Developer API charge) for generating reusable flyer-styled placeholders (`placeholders/` in GCS).
+- **Cloud Run Automated `gemini-2.5-flash-image` API (`wordpress-publisher.js`):** **PAUSED (`$0.00` in production)** as of Iteration v9 to avoid per-image billing (`~$0.039/image`) — Cloud Run prioritizes Mission Church GCS Media Asset Library lookup and zero-cost SVG/flyer reuse unless re-enabled explicitly.
