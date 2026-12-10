@@ -92,6 +92,11 @@ mission-wp-agentic-harness/
 │   └── mission-church-cloud-sync.php                # Secret-free PHP REST bridge (/wp-json/mission/v1/publish & /backup)
 ├── wordpress-ui/
 │   └── mission-elementor-ui-overhaul.html           # Sitewide Elementor Custom Code CSS + JS overhaul engine
+├── context/
+│   ├── README.md                                    # Knowledge Base guide (Rules vs Policies vs ADRs vs Living Dashboard)
+│   ├── event-taxonomy-and-rules.md                  # Event categorization, holiday overrides, Zoom links & approval gate policy
+│   ├── ministry-knowledge-base.json                 # Machine-readable church schedule, rooms & policy rules JSON
+│   └── ADRs/                                        # Architecture & Editorial Decision Records (ADR-001 through ADR-004)
 ├── cloud-orchestrator/
 │   ├── wordpress-publisher.js                       # Calendar/flyer Gemini triage, privacy redaction, dual images & WP bridge client
 │   └── sync-pipeline.js                             # Gmail Watch, BAND ingest, approval emailer & recurring-event filter
@@ -99,6 +104,16 @@ mission-wp-agentic-harness/
     ├── mission-church-living-dashboard.html         # Continuously updated Living Project Dashboard (live site links, follow-ups & archive)
     └── deactivated-plugins-and-drafts-report.html   # Interactive HTML audit report with plugin homepage URLs & draft preview links
 ```
+
+---
+
+## How This Harness Works End-to-End
+
+1. **Automated Background Ingestion (`Cloud Run` → `WordPress HMAC REST Bridge`):**
+   - Cloud Scheduler (`mission-church-watch-poll`) + Gmail Pub/Sub watch incoming emails/flyers (`cloud-orchestrator/sync-pipeline.js`), classify events against church rules (`context/ministry-knowledge-base.json`), redact lay PII, prepare dual preview visuals (`Original` vs. `Gemini 2.5 Flash Image`, `~$0.039/image` paid API or `$0` SVG fallback), and email signed 1-click approval buttons to `${OPERATOR_EMAIL}`.
+   - Approving sends an **HMAC-SHA256 signed `POST`** to `/wp-json/mission/v1/publish` (`wordpress-plugin/mission-church-cloud-sync.php`) inside WordPress, sideloading media and writing `wp_posts`, `mec-events`, and `wp_mec_dates` atomically (bypassing Sharefaith MU-plugin blocks on Application Passwords and read-only MEC REST limitations).
+2. **Interactive Antigravity Sessions (`Gmail/Drive OAuth CLIs` + `Browser Subagent` + `Session Visual Approval Gate`):**
+   - Native `gmail` and `gdrive` OAuth CLIs inspect calendars and compose PDF-attached admin drafts without `.env.local` token drift; the Browser Subagent updates Elementor Custom Code (`#8962` `<head>` + `#8871` `</body>`), repeating MEC rules, and plugin updates, while pausing at the **Session Visual Approval Gate** (`ADR-004`) whenever a net-new or AI image needs side-by-side preview before WordPress upload.
 
 ---
 

@@ -1,0 +1,19 @@
+# ADR-003: End-to-End Publishing Channels, WordPress REST Bridge & AI Image Costs
+
+- **Status:** Accepted
+
+## How the Harness Operates End-to-End
+
+1. **Automated Background Ingestion (`Cloud Run` → `WordPress HMAC REST Bridge`):**
+   - Cloud Scheduler (`*/15 min`) + Gmail Pub/Sub watch church emails, Constant Contact flyers, and BAND feeds (`cloud-orchestrator/sync-pipeline.js`).
+   - Gemini (`gemini-2.5-flash`) classifies entries against church rules, strips lay PII while keeping clergy/speakers, generates dual preview visuals (`wordpress-publisher.js`), and emails an HMAC-signed approval card to `${OPERATOR_EMAIL}`.
+   - Clicking **Approve & Publish** sends an **HMAC-SHA256 signed `POST`** (`X-Mission-Signature` + `X-Approval-Secret`) directly to the WordPress Code Snippets PHP endpoint (`/wp-json/mission/v1/publish` defined in `wordpress-plugin/mission-church-cloud-sync.php`), which sideloads images and atomically writes `wp_posts`, `mec_events`, and `wp_mec_dates` database tables—bypassing Sharefaith MU-plugin blocks on WP Application Passwords and MEC's read-only REST limitations.
+2. **Interactive Antigravity Sessions (`Native OAuth CLIs` + `Browser Subagent`):**
+   - **Gmail (`gmail` CLI, `${OPERATOR_EMAIL}`) & Google Drive (`gdrive` CLI, `${DRIVE_ACCOUNT_EMAIL}`):** Cross-session persistent OAuth plugins cleanly inspect newsletters/calendars and draft correspondence (e.g., attaching archived PDFs to leadership) without stale local `.env.local` tokens.
+   - **Built-in Browser Subagent:** Handles Elementor visual edits, MEC repeating schedules (`Advanced -> Fourth Tue` / exceptions), W3 Total Cache purges, plugin security updates, BAND member feed inspection, and live desktop/mobile layout verification.
+
+## Direct Image & AI Visual Cost Structure
+- **Reusing existing WordPress Media Library assets (`2026/11/...`, `2026/12/...`):** **`$0.00`** extra API cost.
+- **Deterministic Branded SVG Banner Fallback (`wordpress-publisher.js`):** **`$0.00`** extra API cost.
+- **Interactive Antigravity `image-generator` (during chat):** Covered by your **Antigravity subscription/session usage** (`$0.00` direct Gemini Developer API charge).
+- **Cloud Run Automated `gemini-2.5-flash-image` API (`wordpress-publisher.js`):** Paid-tier Gemini Developer API rates (`$0.30 / 1M` input tokens, `$30.00 / 1M` image output tokens) ≈ **`$0.039` per standard generated image** (`~1,290` output tokens; **50% less / `~$0.02`** via Batch API).

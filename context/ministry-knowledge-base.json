@@ -1,0 +1,88 @@
+{
+  "church": {
+    "name": "Mission Church of Our Lord Jesus Christ",
+    "address": "130 Highland Avenue, Somerville, MA 02143",
+    "website": "https://missionchurchcooljc.com",
+    "publicAdminEmail": "missionchurch1@gmail.com",
+    "operatorGmailPluginAccount": "${OPERATOR_EMAIL}",
+    "phone": "(617) 863-6614",
+    "theme2027": "Moving In Obedience: Possessing Our Blessings (Joshua 1:11)"
+  },
+  "approvalGates": {
+    "interactiveSession": {
+      "requireVisualSampleBeforeUpload": true,
+      "showOriginalPlusTwoVariations": true,
+      "disclosePerImageCost": true,
+      "preferExistingWpMediaFirst": true
+    },
+    "cloudRunBackground": {
+      "requireEmailApproval": true,
+      "approvalRecipient": "${OPERATOR_EMAIL}",
+      "hmacSignedEndpoints": true
+    }
+  },
+  "activePrayerRoomsFourthTuesday": {
+    "schedule": "4th Tuesday monthly, 6:45 PM - 7:15 PM ET",
+    "wordpressMecEventId": 5250,
+    "wordpressPostId": 8393,
+    "rooms": [
+      {
+        "name": "Ministry Prayer Room",
+        "facilitators": ["Elder Mckoy", "Elder Wilson"],
+        "meetingId": "<STORED_IN_HARNESS_LOCAL_OR_GCS>",
+        "passcode": "<STORED_IN_HARNESS_LOCAL_OR_GCS>",
+        "zoomUrl": "<STORED_IN_HARNESS_LOCAL_OR_GCS>"
+      },
+      {
+        "name": "Singles, Marriage & Family Prayer Room",
+        "facilitators": ["Elder Speller", "Elder Shand", "Elder Leon"],
+        "meetingId": "<STORED_IN_HARNESS_LOCAL_OR_GCS>",
+        "passcode": "<STORED_IN_HARNESS_LOCAL_OR_GCS>",
+        "zoomUrl": "<STORED_IN_HARNESS_LOCAL_OR_GCS>"
+      },
+      {
+        "name": "Prayer for Youth Room",
+        "facilitators": ["Elder Mitchell", "Minister Rogers"],
+        "meetingId": "<STORED_IN_HARNESS_LOCAL_OR_GCS>",
+        "passcode": "<STORED_IN_HARNESS_LOCAL_OR_GCS>",
+        "zoomUrl": "<STORED_IN_HARNESS_LOCAL_OR_GCS>"
+      }
+    ]
+  },
+  "nuancesAndExceptions": {
+    "holidayNoServiceDates": ["2026-12-25", "2027-01-01"],
+    "pluggedInYouthFellowship": {
+      "wordpressMecDraftId": 3736,
+      "skipHolidayFridays": true,
+      "nextTargetDate": "2027-01-22",
+      "requireConfirmationBeforePublish": true
+    },
+    "covenantPartners": {
+      "embeddedInMecId": 3187,
+      "standalonePostAllowed": false,
+      "formUrl": "https://forms.gle/bbRxShTmzLiouNEY7"
+    },
+    "abundantLifeGroups": {
+      "seasonalWindow": "Summer only (announce late June / early July)"
+    },
+    "internalNeverPublishKeywords": [
+      "Staff Meeting",
+      "Deacons Meeting",
+      "Deacon's Mtg",
+      "Trustee Board",
+      "Ministerial Staff",
+      "Nurturing Moms",
+      "Ushers/ Greeters",
+      "Music Rehearsal",
+      "Preliminary 2027 Church Calendar"
+    ]
+  },
+  "fmsLegacyArchive": {
+    "pluginSlug": "com.ministrybrands.forms/forms.php",
+    "status": "deactivated",
+    "localExportsDir": "<LOCAL_HOME>/Desktop/Church Website Antigravity convo/wp-backup-2026-11-18/fms-exports/",
+    "apostlesHourCount": 9,
+    "prayerTeamCount": 26,
+    "neverCommitExportsToGit": true
+  }
+}
