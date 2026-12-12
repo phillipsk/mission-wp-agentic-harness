@@ -15,7 +15,11 @@ This file provides a fast operational entry point for Claude Code and other AI c
 
 ## Key Commands
 ```bash
-# 1. Verify no PII, local paths, or private IDs are staged/tracked
+# 1. Pull/check private local config & reports from private GCS (once authenticated)
+./scripts/sync-harness-config.sh status
+./scripts/sync-harness-config.sh pull
+
+# 2. Verify no PII, local paths, or private IDs are staged/tracked
 python3 scripts/verify_public_hygiene.py
 
 # 2. Syntax-check orchestrator & Python tools

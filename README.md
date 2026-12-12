@@ -71,12 +71,14 @@ flowchart LR
 
 ## Quickstart: Adapt This Harness for Your Own WordPress Site
 
-1. **Create your local (gitignored) configuration:**
+1. **Create or sync your local (gitignored) configuration:**
    ```bash
    cp harness.config.example.json harness.local.json
    chmod 600 harness.local.json
+   # Or pull private config & reports from an existing private GCS bucket:
+   ./scripts/sync-harness-config.sh pull gs://YOUR_PRIVATE_BUCKET
    ```
-   Fill in your WordPress URL, operator email, GCP project ID, and private GCS bucket (or pull from your private GCS bucket: `gcloud storage cp gs://YOUR_BUCKET/config/harness.local.json harness.local.json`).
+   Fill in your WordPress URL, operator email, GCP project ID, and private GCS bucket (use `./scripts/sync-harness-config.sh push` to back up edits to GCS).
 2. **Install the HMAC REST bridge in WordPress:**
    - Add `wordpress-plugin/mission-church-cloud-sync.php` via Code Snippets or as a custom plugin and configure `MISSION_APPROVAL_SECRET` in WordPress + **GCP Secret Manager**.
 3. **Customize your domain rules:**
@@ -109,6 +111,7 @@ mission-wp-agentic-harness/
 │   └── sync-pipeline.js                             # Gmail Watch, BAND ingest, approval emailer & recurring-event filter
 ├── scripts/
 │   ├── wp-media-upload.py                           # Zero-prompt HMAC media uploader (Secret Manager + harness.local.json)
+│   ├── sync-harness-config.sh                       # Sync gitignored harness.local.json & private reports with GCS
 │   └── verify_public_hygiene.py                     # Automated scanner blocking PII, local paths & secrets in tracked files
 ├── context/
 │   ├── README.md                                    # Context Engineering layer guide

@@ -25,10 +25,12 @@ Instead of fine-tuning a model or relying on ad-hoc chat prompts, agents load fi
 **Never commit real operator emails, GCP project IDs, Cloud Run service hashes, BAND keys, Zoom passcodes, or local home paths to Git.**
 
 1. **Local runtime config (`harness.local.json`, mode `0600`, gitignored):**
-   - Copy `harness.config.example.json` to `harness.local.json` or pull your team's private config from GCS:
+   - Copy `harness.config.example.json` to `harness.local.json` or sync your team's private config & reports from GCS using `scripts/sync-harness-config.sh`:
      ```bash
-     gcloud storage cp gs://YOUR_PRIVATE_BUCKET/config/harness.local.json harness.local.json
-     chmod 600 harness.local.json
+     ./scripts/sync-harness-config.sh pull gs://YOUR_PRIVATE_BUCKET
+     # Subsequent pulls/pushes/status checks read gcsMediaBucket from harness.local.json automatically:
+     ./scripts/sync-harness-config.sh status
+     ./scripts/sync-harness-config.sh push
      ```
 2. **Runtime secrets:**
    - Stored exclusively in **GCP Secret Manager** (`MISSION_APPROVAL_SECRET`, Gemini API keys, Gmail OAuth refresh tokens) and fetched at runtime by `scripts/wp-media-upload.py` or Cloud Run.
