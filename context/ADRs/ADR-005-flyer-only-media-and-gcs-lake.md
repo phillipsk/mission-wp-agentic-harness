@@ -18,8 +18,8 @@ During December 2026 / January 2027 pre-staging on `missionchurchcooljc.com`, tw
 3. **Date-Stale Artwork Check:**
    - Always inspect historical flyer artwork visually before reusing it on WordPress. Prefer date-free templates (e.g., `#4625` / `#8508` *Counseling Ministry*, `2023/07/Shepherds-Kitchen.jpeg` crest, `4th-tuesday-prayer-rooms.png`) or generate an updated-date placeholder for session visual approval.
 4. **Dedicated Mission Church GCS Media Asset Library (`Strict Bucket Isolation`):**
-   - Bucket: `gs://<GCS_MEDIA_BUCKET>` (`project=<GCP_PROJECT_ID>`, `us-central1`, uniform bucket-level access, public-access prevention).
-   - Strictly isolated from BibleBible's buckets (`gs://biblebible-shorts`, `gs://inhouse-words-lake`).
+   - Bucket: `gs://${GCS_MEDIA_BUCKET}` (`project=${GCP_PROJECT_ID}`, `us-central1`, uniform bucket-level access, public-access prevention).
+   - Strictly isolated from other project buckets.
    - Organized folders:
      - `wp-media-archive/` — Full backup mirror of reachable WordPress Media Library assets.
      - `mac-downloads-curated/` — Strictly filtered Mission Church flyers & church assets from operator `~/Downloads` (excluding non-church/personal files & secrets).

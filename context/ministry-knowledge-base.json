@@ -3,8 +3,8 @@
     "name": "Mission Church of Our Lord Jesus Christ",
     "address": "130 Highland Avenue, Somerville, MA 02143",
     "website": "https://missionchurchcooljc.com",
-    "publicAdminEmail": "missionchurch1@gmail.com",
-    "operatorGmailPluginAccount": "${OPERATOR_EMAIL}",
+    "publicAdminEmail": "${CHURCH_SENDER_EMAIL} (configured in harness.local.json)",
+    "operatorGmailPluginAccount": "${OPERATOR_EMAIL} (configured in harness.local.json)",
     "phone": "(617) 863-6614",
     "theme2027": "Moving In Obedience: Possessing Our Blessings (Joshua 1:11)"
   },
@@ -17,7 +17,7 @@
     },
     "cloudRunBackground": {
       "requireEmailApproval": true,
-      "approvalRecipient": "${OPERATOR_EMAIL}",
+      "approvalRecipient": "${OPERATOR_EMAIL} (configured in harness.local.json)",
       "hmacSignedEndpoints": true
     }
   },
@@ -28,21 +28,30 @@
     "rooms": [
       {
         "name": "Ministry Prayer Room",
-        "facilitators": ["Elder Mckoy", "Elder Wilson"],
+        "facilitators": [
+          "Elder Mckoy",
+          "Elder Wilson"
+        ],
         "meetingId": "<STORED_IN_HARNESS_LOCAL_OR_GCS>",
         "passcode": "<STORED_IN_HARNESS_LOCAL_OR_GCS>",
         "zoomUrl": "<STORED_IN_HARNESS_LOCAL_OR_GCS>"
       },
       {
         "name": "Singles, Marriage & Family Prayer Room",
-        "facilitators": ["Elder Speller", "Elder Shand", "Elder Leon"],
+        "facilitators": [
+          "Elder Speller",
+          "Elder Leon"
+        ],
         "meetingId": "<STORED_IN_HARNESS_LOCAL_OR_GCS>",
         "passcode": "<STORED_IN_HARNESS_LOCAL_OR_GCS>",
         "zoomUrl": "<STORED_IN_HARNESS_LOCAL_OR_GCS>"
       },
       {
         "name": "Prayer for Youth Room",
-        "facilitators": ["Elder Mitchell", "Minister Rogers"],
+        "facilitators": [
+          "Elder Mitchell",
+          "Minister Rogers"
+        ],
         "meetingId": "<STORED_IN_HARNESS_LOCAL_OR_GCS>",
         "passcode": "<STORED_IN_HARNESS_LOCAL_OR_GCS>",
         "zoomUrl": "<STORED_IN_HARNESS_LOCAL_OR_GCS>"
@@ -50,12 +59,17 @@
     ]
   },
   "nuancesAndExceptions": {
-    "holidayNoServiceDates": ["2026-12-25", "2027-01-01"],
+    "holidayNoServiceDates": [
+      "2026-12-25",
+      "2027-01-01"
+    ],
     "pluggedInYouthFellowship": {
       "wordpressMecDraftId": 3736,
       "skipHolidayFridays": true,
       "nextTargetDate": "2027-01-22",
-      "requireConfirmationBeforePublish": true
+      "requireConfirmationBeforePublish": false,
+      "allDayTentative": true,
+      "postId": 8993
     },
     "covenantPartners": {
       "embeddedInMecId": 3187,
@@ -78,17 +92,17 @@
     ]
   },
   "mediaAssetLibrary": {
-    "bucket": "gs://<GCS_MEDIA_BUCKET>",
-    "project": "<GCP_PROJECT_ID>",
+    "bucket": "gs://${GCS_MEDIA_BUCKET}",
+    "project": "${GCP_PROJECT_ID}",
     "region": "us-central1",
     "strictlySeparateFromBibleBible": true,
     "catalogPath": "context/media-asset-catalog.json",
     "syncedCounts": {
       "wpMediaArchive": 794,
       "macDownloadsCurated": 293,
-      "placeholders": 6,
-      "totalObjects": 1094,
-      "totalSizeMiB": 926.25
+      "placeholders": 12,
+      "totalObjects": 1100,
+      "totalSizeMiB": 930.22
     }
   },
   "mediaPolicy": {
@@ -105,72 +119,137 @@
     "publicDistributionWindow": "9:15 AM - 10:45 AM (While Supplies Last)",
     "volunteerSetupTime": "8:15 AM",
     "repeatPattern": "Monthly - First Saturday (ends 2027-07-01)",
-    "jan2027Status": "Pending Confirmation - Live MEC #4153 generates Sat Jan 2, 2027 (day after New Year's Day), while published Dec 2026 Calendar prints January (TBA) and zero confirmation emails have arrived yet."
+    "jan2027Status": "Live & Updated for Sat, Jan 2, 2027 (MEC #4153 + flyer #9016 live; Homepage Post #9022 scheduled Dec 26, 2026 8:00 AM ET)",
+    "jan2027FlyerMediaId": 9016,
+    "jan2027FlyerMediaUrl": "https://missionchurchcooljc.com/wp-content/uploads/2026/12/shepherds-kitchen-jan2-2027.jpg",
+    "jan2027ScheduledPostId": 9022,
+    "jan2027PostScheduledFor": "2026-12-26T08:00:00-05:00"
   },
   "january2027PreStagedAssets": {
     "virtualFridayPrayer": {
       "mecId": 5837,
-      "excludedDates": ["2026-12-25", "2027-01-01"],
+      "excludedDates": [
+        "2026-12-25",
+        "2027-01-01"
+      ],
       "cadence": "1st & 3rd Fridays 8:00 PM"
     },
     "fourthTuesdayDividedPrayerRooms": {
       "mecId": 5250,
       "mecStatus": "publish",
+      "mecPermalink": "https://missionchurchcooljc.com/events/4th-tuesday-prayers-family-healing-college-financial/",
       "postId": 8393,
       "postStatus": "future",
       "scheduledFor": "2027-01-19T08:00:00-05:00",
-      "stockMediaId": 8394,
-      "optionalRefreshPlaceholder": "placeholders/prayer_rooms_flyer_refresh.jpg"
+      "featuredMediaId": 9015,
+      "featuredMediaUrl": "https://missionchurchcooljc.com/wp-content/uploads/2026/12/4th-tuesday-divided-prayer-rooms-v2.jpg",
+      "legacyStockMediaId": 8394,
+      "supersededMediaIds": [
+        8394,
+        9012
+      ]
     },
     "separateBrotherhoodSisterhoodQuarterlyPrayers": {
       "mecId": 8996,
+      "mecStatus": "publish",
+      "mecPermalink": "https://missionchurchcooljc.com/events/separate-brotherhood-sisterhood-quarterly-prayers/",
       "postId": 8997,
-      "status": "draft",
+      "postStatus": "future",
+      "scheduledFor": "2026-12-28T08:00:00-05:00",
       "date": "2027-01-08",
       "combinedEventCheckEmailForLinks": true,
-      "featuredMediaId": null,
+      "featuredMediaId": 9014,
+      "historicalReferenceWpIds": [
+        8900,
+        8562,
+        8345,
+        8346,
+        8591,
+        5881
+      ],
       "candidatePlaceholders": [
+        "placeholders/brotherhood_sisterhood_jan8_aligned_burgundy.jpg",
+        "placeholders/brotherhood_sisterhood_jan8_aligned_twilight.jpg",
         "placeholders/brotherhood_sisterhood_jan8_opt1.jpg",
         "placeholders/brotherhood_sisterhood_jan8_opt2.jpg"
-      ]
+      ],
+      "featuredMediaUrl": "https://missionchurchcooljc.com/wp-content/uploads/2026/12/brotherhood-sisterhood-jan8-2027.jpg",
+      "approvedPlaceholder": "placeholders/brotherhood_sisterhood_jan8_opt1.jpg"
     },
     "pluggedInYouthFellowship": {
       "mecId": 3736,
+      "mecStatus": "publish",
+      "mecPermalink": "https://missionchurchcooljc.com/events/plugged-in-young-teen-adult-fellowship/",
       "postId": 8993,
-      "status": "draft",
+      "postStatus": "future",
+      "scheduledFor": "2027-01-11T08:00:00-05:00",
       "date": "2027-01-22",
-      "stockMediaId": 3935,
-      "optionalUpdatedDatePlaceholder": "placeholders/plugged_in_fellowship_jan22_2027.jpg"
+      "featuredMediaId": 9017,
+      "featuredMediaUrl": "https://missionchurchcooljc.com/wp-content/uploads/2026/12/plugged-in-fellowship-jan22-2027-tba.jpg",
+      "legacyStockMediaId": 3935,
+      "allDayTentative": true,
+      "timeRemovedCheckEmailAndBand": true,
+      "supersededMediaIds": [
+        3935,
+        9011
+      ]
     },
     "counselingMinistryPresentation": {
       "mecId": 9000,
+      "mecStatus": "publish",
+      "mecPermalink": "https://missionchurchcooljc.com/events/counseling-ministry-presentation/",
       "postId": 9001,
-      "status": "draft",
+      "postStatus": "future",
+      "scheduledFor": "2027-01-12T08:00:00-05:00",
       "date": "2027-01-22",
+      "featuredMediaId": 4625,
       "stockMediaId": 4625,
       "alternateStockMediaId": 8508
     },
     "abypuQuarterlyYouthService": {
       "mecId": 9003,
+      "mecStatus": "publish",
+      "mecPermalink": "https://missionchurchcooljc.com/events/abypu-quarterly-youth-service-2/",
       "postId": 9004,
-      "status": "draft",
+      "postStatus": "future",
+      "scheduledFor": "2027-01-18T08:00:00-05:00",
       "date": "2027-01-29",
-      "featuredMediaId": null,
-      "candidatePlaceholder": "placeholders/abypu_youth_jan29_placeholder.jpg"
+      "featuredMediaId": 9018,
+      "featuredMediaUrl": "https://missionchurchcooljc.com/wp-content/uploads/2026/12/abypu-youth-jan29-2027-tba.jpg",
+      "allDayTentative": true,
+      "timeRemovedCheckEmailAndBand": true,
+      "supersededMediaIds": [
+        9009
+      ]
     },
     "familyAndFriendsSunday": {
       "mecId": 9006,
+      "mecStatus": "publish",
+      "mecPermalink": "https://missionchurchcooljc.com/events/family-friends-sunday-winter-fellowship/",
       "postId": 9007,
-      "status": "draft",
+      "postStatus": "future",
+      "scheduledFor": "2027-01-20T08:00:00-05:00",
       "date": "2027-01-31",
-      "featuredMediaId": null,
-      "candidatePlaceholder": "placeholders/family_friends_winter_jan31.jpg"
+      "featuredMediaId": 9010,
+      "featuredMediaUrl": "https://missionchurchcooljc.com/wp-content/uploads/2026/12/family-friends-winter-jan31-2027.jpg"
+    },
+    "shepherdsKitchen": {
+      "mecId": 4153,
+      "mecStatus": "publish",
+      "mecPermalink": "https://missionchurchcooljc.com/events/shepherds-kitchen-food-pantry/",
+      "postId": 9022,
+      "postStatus": "future",
+      "scheduledFor": "2026-12-26T08:00:00-05:00",
+      "date": "2027-01-02",
+      "featuredMediaId": 9016,
+      "featuredMediaUrl": "https://missionchurchcooljc.com/wp-content/uploads/2026/12/shepherds-kitchen-jan2-2027.jpg",
+      "legacyStockMediaId": 4153
     }
   },
   "fmsLegacyArchive": {
     "pluginSlug": "com.ministrybrands.forms/forms.php",
     "status": "deactivated",
-    "localExportsDir": "<LOCAL_HOME>/Desktop/Church Website Antigravity convo/wp-backup-2026-11-18/fms-exports/",
+    "localExportsDir": "${LOCAL_FMS_EXPORTS_DIR}",
     "apostlesHourCount": 9,
     "prayerTeamCount": 26,
     "exportsCompleted": true,

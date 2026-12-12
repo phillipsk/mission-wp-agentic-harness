@@ -10,11 +10,11 @@ You do **not** need to train a custom AI model from scratch (which goes stale im
 
 | Layer | File / Location | Purpose & Plain-English Meaning |
 | :--- | :--- | :--- |
-| **1. Agent Rules** | `.agents/rules/mission-church-context.md` | Hard behavioral guardrails loaded automatically into every Antigravity session (which Gmail/Drive accounts to use, zero lay-PII rules, Mandatory Session Visual Approval Gate, and FMS archive rules). |
+| **1. Agent Rules & Local Config** | `.agents/rules/mission-church-context.md` + `harness.local.json` | Hard behavioral guardrails loaded automatically into every Antigravity/Codex/Claude session, paired with gitignored `harness.local.json` (and private GCS `config/harness.local.json`) for operator emails, BAND IDs, and Zoom passcodes. |
 | **2. Domain Knowledge Base & Policy Catalog** | `context/event-taxonomy-and-rules.md` + `context/ministry-knowledge-base.json` | Single source of truth defining Mission Church ministries, schedule cadences, holiday "No Service" overrides, Zoom room credentials, and whether an announcement stays internal vs. public vs. scheduled (`future`). |
 | **3. ADRs (Architecture & Editorial Decision Records)** | `context/ADRs/ADR-*.md` | Dated short records explaining **why** we made key technical or editorial decisions (e.g., why WordPress uses a Head/Body custom code split, why Cloud Run publishes via HMAC-SHA256 REST, and why events/posts require flyer-only graphics & dual approval). Prevents future chats from undoing past decisions! |
-| **4. Media Asset Library & Catalog** | `gs://<GCS_MEDIA_BUCKET>` + `context/media-asset-catalog.json` | Dedicated Mission Church Google Cloud Storage archive (WP Media + curated church flyers + reusable placeholders), strictly isolated from BibleBible buckets, with a searchable JSON index in Git. |
-| **5. Living Project Dashboard** | `reports/mission-church-living-dashboard.html` | One continuously refurbished executive dashboard keeping direct live website links, project-wide active follow-ups, visual media/placeholder previews, and an archive of past iterations (`v1`–`v9`). |
+| **4. Media Asset Library & Catalog** | `gs://${GCS_MEDIA_BUCKET}` + `context/media-asset-catalog.json` | Dedicated Mission Church Google Cloud Storage archive (WP Media + curated church flyers + reusable placeholders + private `config/` & `reports/` backups), strictly isolated from other projects, with a searchable JSON index in Git. |
+| **5. Living Project Dashboard** | `reports/mission-church-living-dashboard.html` *(gitignored; backed up in GCS `reports/`)* | One continuously refurbished executive dashboard keeping direct live website links, project-wide active follow-ups, visual media/placeholder previews, and an archive of past iterations (`v1`–`v9`). |
 
 ---
 

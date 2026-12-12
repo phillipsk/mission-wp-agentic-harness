@@ -1,6 +1,6 @@
 # Mission Church Website — Event Taxonomy, Editorial Rules & Nuances
 
-Every WordPress event, post, flyer, or calendar reconciliation across **Gmail (`${OPERATOR_EMAIL}`)**, **BAND (`band.us/band/<BAND_GROUP_ID>`)**, **WordPress (`missionchurchcooljc.com`)**, and **Cloud Run (`mission-church-web`)** MUST obey these rules:
+Every WordPress event, post, flyer, or calendar reconciliation across **Gmail (`${OPERATOR_EMAIL}`)**, **BAND (`band.us/band/${BAND_KEY}`)**, **WordPress (`missionchurchcooljc.com`)**, and **Cloud Run (`${PUBLIC_BASE_URL}`)** MUST obey these rules:
 
 ---
 
@@ -13,7 +13,7 @@ Every WordPress event, post, flyer, or calendar reconciliation across **Gmail (`
      - **Estimated Per-Image Cost** (or confirmation of `$0.00` reuse from WordPress Media Library).
    - Reuse existing curated WordPress Media Library assets (`wp-content/uploads/2026/11/...`, `2026/12/...`) wherever fitting before generating net-new graphics.
 2. **Email Approval Gate (Autonomous Cloud Run Triage):**
-   - `cloud-orchestrator/sync-pipeline.js` stages drafts with **Option A (Original Flyer)** and **Option B (Gemini AI Graphic)** and sends a signed 1-click approval email to `${OPERATOR_EMAIL}`. Nothing auto-publishes unattended.
+   - `cloud-orchestrator/sync-pipeline.js` stages drafts with **Option A (Original Flyer)** and **Option B (Gemini AI Graphic)** and sends a signed 1-click approval email to `${OPERATOR_EMAIL}` (loaded from `harness.local.json` / env). Nothing auto-publishes unattended.
 
 ---
 
@@ -42,9 +42,9 @@ Every WordPress event, post, flyer, or calendar reconciliation across **Gmail (`
 ## 4. Privacy, Flyer-Only Artwork & Media Lake Rules
 
 - **Strict Zero-People / Zero-Children Rule (Featured Images):** **NEVER** use candid photos of children, youth, or congregation members as Featured Images on MEC Events or Homepage Posts. **Use designed promotional church flyers / stock graphics ONLY.**
-- **Matching Event + Post Artwork & Emailed Flyer Swap:** Always assign the **same flyer graphic** to both the Calendar Event (`mec-events`) and Homepage Post (`post`). Reusable placeholders stored in `gs://<GCS_MEDIA_BUCKET>/placeholders/` hold the slot cleanly; inspect & replace old baked-in dates (e.g., `2026` → `2027`), and swap in official emailed flyers if ministry leaders send one closer to the event date.
-- **Dedicated GCS Media Asset Library (`Isolated from BibleBible`):** `gs://<GCS_MEDIA_BUCKET>` stores `wp-media-archive/`, `mac-downloads-curated/`, `placeholders/`, and `catalog/media-asset-catalog.json` (search `context/media-asset-catalog.json` before creating new visuals). Keep automated Cloud Run paid Gemini image generation **paused (`$0.00`)**.
+- **Matching Event + Post Artwork & Emailed Flyer Swap:** Always assign the **same flyer graphic** to both the Calendar Event (`mec-events`) and Homepage Post (`post`). Reusable placeholders stored in `gs://${GCS_MEDIA_BUCKET}/placeholders/` hold the slot cleanly; inspect & replace old baked-in dates (e.g., `2026` → `2027`), and swap in official emailed flyers if ministry leaders send one closer to the event date.
+- **Dedicated GCS Media Asset Library (`Isolated`):** `gs://${GCS_MEDIA_BUCKET}` stores `wp-media-archive/`, `mac-downloads-curated/`, `placeholders/`, `config/harness.local.json`, `reports/`, and `catalog/media-asset-catalog.json` (search `context/media-asset-catalog.json` before creating new visuals). Keep automated Cloud Run paid Gemini image generation **paused (`$0.00`)**.
 - **Visual Previews Mandatory:** Whenever referencing WP Media IDs or proposing flyer options in chat or the Living Dashboard, always embed real visual thumbnails.
-- **Clergy Preserved / Lay Members Redacted:** Preserve named clergy and platform speakers (*Bishop*, *Apostle*, *Pastor*, *Elder*, *First Lady*, *Minister*, *Missionary*, *Deacon*, *Evangelist*). Strip regular lay member phone numbers, personal emails, or internal coordinator logistics (`"Please see Sister X"`) → replace with official church office (`missionchurch1@gmail.com` / `(617) 863-6614`) unless explicitly instructed otherwise.
+- **Clergy Preserved / Lay Members Redacted:** Preserve named clergy and platform speakers (*Bishop*, *Apostle*, *Pastor*, *Elder*, *First Lady*, *Minister*, *Missionary*, *Deacon*, *Evangelist*). Strip regular lay member phone numbers, personal emails, or internal coordinator logistics (`"Please see Sister X"`) → replace with official church office (`${CHURCH_SENDER_EMAIL}` / `${CHURCH_PUBLIC_PHONE}`) unless explicitly instructed otherwise.
 - **Asset URL Preservation:** Never rename existing `/wp-content/uploads/2026/11/` URLs hardcoded in Elementor Custom Code `#8871`. Never delete live custom Featured Images added by Kevin (`2026/12/...`).
 - **PDF Attachment Hygiene:** When asking church leadership to refresh recurring annual PDFs (e.g., *365-Day Bible Reading Plan*), retire/trash the stale WP draft and attach the reference PDF directly in the email draft rather than exposing old public WordPress URLs.

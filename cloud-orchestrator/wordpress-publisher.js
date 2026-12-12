@@ -1,7 +1,32 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { resolveGeminiApiKey } from "./gemini-concierge.js";
+
+function loadHarnessConfig() {
+  try {
+    const dir = path.dirname(fileURLToPath(import.meta.url));
+    const candidates = [
+      path.resolve(dir, "../harness.local.json"),
+      path.resolve(process.cwd(), "harness.local.json"),
+    ];
+    for (const p of candidates) {
+      if (fs.existsSync(p)) {
+        return JSON.parse(fs.readFileSync(p, "utf8")) || {};
+      }
+    }
+  } catch {
+    // Ignore missing or unreadable local override config
+  }
+  return {};
+}
+
+const HARNESS_CFG = loadHarnessConfig();
+const PUBLIC_CONTACT_EMAIL =
+  process.env.PUBLIC_CONTACT_EMAIL || HARNESS_CFG.churchSenderEmail || "office@example.org";
+const PUBLIC_CONTACT_PHONE =
+  process.env.PUBLIC_CONTACT_PHONE || HARNESS_CFG.churchPublicPhone || "(555) 010-0000";
 
 const GENERATED_TMP_DIR = "/tmp/mission-generated";
 const CLERGY_OR_SPEAKER_TITLE_RE =
@@ -27,8 +52,12 @@ export function getWordPressConfig() {
     process.env.MISSION_APPROVAL_SECRET ||
     "";
   return {
-    baseUrl: (process.env.WP_BASE_URL || "https://missionchurchcooljc.com").replace(/\/+$/, ""),
-    username: (process.env.WP_USERNAME || "brother kevin").trim(),
+    baseUrl: (
+      process.env.WP_BASE_URL ||
+      HARNESS_CFG.wpSiteUrl ||
+      "https://your-wordpress-site.example"
+    ).replace(/\/+$/, ""),
+    username: (process.env.WP_USERNAME || HARNESS_CFG.wpUsername || "wp-automation-user").trim(),
     appPassword: (process.env.MISSION_WP_APP_PASSWORD || process.env.WP_APP_PASSWORD || "").trim(),
     approvalSecret: String(approvalSecret).trim(),
   };
@@ -69,9 +98,9 @@ export function sanitizePublicCopy(text, { preserveSpeakers = [] } = {}) {
 
   const preserveSet = new Set(preserveSpeakers.map((s) => String(s).trim().toLowerCase()).filter(Boolean));
 
-  // Redact personal email addresses other than official church email
+  // Redact personal email addresses other than official public contact email
   out = out.replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, (email) =>
-    email.toLowerCase() === "missionchurch1@gmail.com" ? email : "missionchurch1@gmail.com"
+    email.toLowerCase() === PUBLIC_CONTACT_EMAIL.toLowerCase() ? email : PUBLIC_CONTACT_EMAIL
   );
 
   // Replace casual "see Bro. X / Sis. Y" or "contact Brother X / Sister Y" phrases unless clergy/speaker
@@ -81,7 +110,7 @@ export function sanitizePublicCopy(text, { preserveSpeakers = [] } = {}) {
       if (preserveSet.has(person.toLowerCase()) || /\bLady\s+Carla\s+Mitchell\b/i.test(person)) {
         return full;
       }
-      return "contact the church office (617-863-6614)";
+      return `contact the church office (${PUBLIC_CONTACT_PHONE})`;
     }
   );
 
@@ -685,7 +714,7 @@ export function buildWpAdminAutoPublishScript({
   return `(async function() {
   const cfg = ${JSON.stringify(payload)};
   const nonce = (window.wpApiSettings && window.wpApiSettings.nonce) || "";
-  if (!nonce) throw new Error("Must run inside logged-in missionchurchcooljc.com/wp-admin session with wpApiSettings.nonce.");
+  if (!nonce) throw new Error("Must run inside logged-in WordPress /wp-admin session with wpApiSettings.nonce.");
 
   let mediaId = 0;
   try {

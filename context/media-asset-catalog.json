@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-10T03:32:48Z",
+  "generated_at_utc": "2026-12-10T20:29:06Z",
   "bucket": "gs://<GCS_MEDIA_BUCKET>",
   "gcp_project": "<GCP_PROJECT_ID>",
   "region": "us-central1",
@@ -13,8 +13,8 @@
     "wp_media_synced": 794,
     "wp_media_errors": 0,
     "mac_downloads_curated_synced": 293,
-    "total_bytes_staged": 970387887,
-    "placeholders_count": 6
+    "total_bytes_staged": 975411567,
+    "placeholders_count": 12
   },
   "wp_media_errors": [],
   "wp_media_archive": [
@@ -19529,7 +19529,9 @@
       "gcs_uri": "gs://<GCS_MEDIA_BUCKET>/placeholders/brotherhood_sisterhood_jan8_opt1.jpg",
       "bytes": 626391,
       "sha256": "58b116aa25694c0803aee3ab0fefd92fcd6c31ce379f2668329ef45dd907cad4",
-      "status": "awaiting_visual_approval"
+      "status": "approved_and_uploaded_to_wp",
+      "wp_media_id": 9014,
+      "wp_source_url": "https://missionchurchcooljc.com/wp-content/uploads/2026/12/brotherhood-sisterhood-jan8-2027.jpg"
     },
     {
       "source": "placeholders",
@@ -19557,7 +19559,9 @@
       "gcs_uri": "gs://<GCS_MEDIA_BUCKET>/placeholders/family_friends_winter_jan31.jpg",
       "bytes": 813103,
       "sha256": "0c76d9e33afd8996a99d4d714b1f530d1e604b3f1f366b1bd487004c68a74dab",
-      "status": "awaiting_visual_approval"
+      "status": "approved_and_uploaded_to_wp",
+      "wp_media_id": 9010,
+      "wp_source_url": "https://missionchurchcooljc.com/wp-content/uploads/2026/12/family-friends-winter-jan31-2027.jpg"
     },
     {
       "source": "placeholders",
@@ -19571,7 +19575,10 @@
       "gcs_uri": "gs://<GCS_MEDIA_BUCKET>/placeholders/abypu_youth_jan29_placeholder.jpg",
       "bytes": 774874,
       "sha256": "3c9fb38e53ba5ca7921057df4591cee165b467c4e3da9fee9388096a2ae8732d",
-      "status": "awaiting_visual_approval"
+      "status": "superseded_in_v11",
+      "wp_media_id": 9009,
+      "wp_source_url": "https://missionchurchcooljc.com/wp-content/uploads/2026/12/abypu-youth-jan29-2027.jpg",
+      "superseded_by": "abypu_youth_jan29_placeholder_tba.jpg"
     },
     {
       "source": "placeholders",
@@ -19585,7 +19592,10 @@
       "gcs_uri": "gs://<GCS_MEDIA_BUCKET>/placeholders/prayer_rooms_flyer_refresh.jpg",
       "bytes": 653907,
       "sha256": "4ada6b8e1d991607404bbf0b8c79a4569a328e673801f0198630523fa793b8c9",
-      "status": "awaiting_visual_approval"
+      "status": "superseded_in_v11",
+      "wp_media_id": 9012,
+      "wp_source_url": "https://missionchurchcooljc.com/wp-content/uploads/2026/12/4th-tuesday-divided-prayer-rooms-refresh.jpg",
+      "superseded_by": "prayer_rooms_flyer_refresh_v2.jpg"
     },
     {
       "source": "placeholders",
@@ -19599,7 +19609,102 @@
       "gcs_uri": "gs://<GCS_MEDIA_BUCKET>/placeholders/plugged_in_fellowship_jan22_2027.jpg",
       "bytes": 667671,
       "sha256": "55d1e49998211d28aaaf9333d0877be898c6b90005834a00b1b14f5c04fc4ec9",
+      "status": "superseded_in_v11",
+      "wp_media_id": 9011,
+      "wp_source_url": "https://missionchurchcooljc.com/wp-content/uploads/2026/12/plugged-in-fellowship-jan22-2027.jpg",
+      "superseded_by": "plugged_in_fellowship_jan22_2027_tba.jpg"
+    },
+    {
+      "source": "placeholders",
+      "filename": "brotherhood_sisterhood_jan8_aligned_burgundy.jpg",
+      "artifact_source": "brotherhood_sisterhood_jan8_aligned_burgundy_1796910103832.jpg",
+      "category": "brotherhood_sisterhood",
+      "description": "Separate Brotherhood & Sisterhood Quarterly Prayers \u2014 Aligned Option A (Burgundy & Study Lamp, Modeled on #8900)",
+      "target_date": "2027-01-08",
+      "contains_people_or_children_flag": false,
+      "rel_path": "placeholders/brotherhood_sisterhood_jan8_aligned_burgundy.jpg",
+      "gcs_uri": "gs://<GCS_MEDIA_BUCKET>/placeholders/brotherhood_sisterhood_jan8_aligned_burgundy.jpg",
+      "bytes": 682255,
+      "sha256": "0331e109a65dc168547fbf1919af1ab2255c4ba970c88856219d0db542c5cf0f",
       "status": "awaiting_visual_approval"
+    },
+    {
+      "source": "placeholders",
+      "filename": "brotherhood_sisterhood_jan8_aligned_twilight.jpg",
+      "artifact_source": "brotherhood_sisterhood_jan8_aligned_twilight_1796910182091.jpg",
+      "category": "brotherhood_sisterhood",
+      "description": "Separate Brotherhood & Sisterhood Quarterly Prayers \u2014 Aligned Option B (Twilight Cross & Open Bible, Modeled on #8562)",
+      "target_date": "2027-01-08",
+      "contains_people_or_children_flag": false,
+      "rel_path": "placeholders/brotherhood_sisterhood_jan8_aligned_twilight.jpg",
+      "gcs_uri": "gs://<GCS_MEDIA_BUCKET>/placeholders/brotherhood_sisterhood_jan8_aligned_twilight.jpg",
+      "bytes": 649372,
+      "sha256": "c4623693ef5896ca12bf49af2c54fb0c2c0d655ac5bd74728e0d99f2a51ae7a0",
+      "status": "awaiting_visual_approval"
+    },
+    {
+      "source": "placeholders",
+      "filename": "prayer_rooms_flyer_refresh_v2.jpg",
+      "artifact_source": "prayer_rooms_flyer_refresh_v2_jpg_1796933769362.jpg",
+      "category": "prayer_rooms",
+      "description": "4th Tuesday Divided Prayer Rooms v2 (Elder Shand removed \u2014 Elder Speller & Elder Leon)",
+      "target_date": "monthly_4th_tue",
+      "contains_people_or_children_flag": false,
+      "rel_path": "placeholders/prayer_rooms_flyer_refresh_v2.jpg",
+      "gcs_uri": "gs://<GCS_MEDIA_BUCKET>/placeholders/prayer_rooms_flyer_refresh_v2.jpg",
+      "bytes": 570838,
+      "sha256": "08cac535446e759fee41f2f7be9debd2a7798252bb0b01d07458d8fffce767c5",
+      "status": "approved_and_uploaded_to_wp",
+      "wp_media_id": 9015,
+      "wp_source_url": "https://missionchurchcooljc.com/wp-content/uploads/2026/12/4th-tuesday-divided-prayer-rooms-v2.jpg"
+    },
+    {
+      "source": "placeholders",
+      "filename": "shepherds_kitchen_jan2_2027.jpg",
+      "artifact_source": "shepherds_kitchen_jan2_2027_1796933789655.jpg",
+      "category": "shepherds_kitchen",
+      "description": "Shepherd's Kitchen Food Pantry \u2014 Saturday, January 2, 2027 (9:15 AM - 10:45 AM)",
+      "target_date": "2027-01-02",
+      "contains_people_or_children_flag": false,
+      "rel_path": "placeholders/shepherds_kitchen_jan2_2027.jpg",
+      "gcs_uri": "gs://<GCS_MEDIA_BUCKET>/placeholders/shepherds_kitchen_jan2_2027.jpg",
+      "bytes": 860688,
+      "sha256": "abe9d1a86a231da20ccc9deac847e365aee0d51dadfa66edab1a6a5308119a5b",
+      "status": "approved_and_uploaded_to_wp",
+      "wp_media_id": 9016,
+      "wp_source_url": "https://missionchurchcooljc.com/wp-content/uploads/2026/12/shepherds-kitchen-jan2-2027.jpg"
+    },
+    {
+      "source": "placeholders",
+      "filename": "plugged_in_fellowship_jan22_2027_tba.jpg",
+      "artifact_source": "plugged_in_fellowship_jan22_2027_tba_1796933806991.jpg",
+      "category": "plugged_in",
+      "description": "Plugged In Youth & Young Adult Fellowship \u2014 Friday, January 22, 2027 (All-Day / Time TBA)",
+      "target_date": "2027-01-22",
+      "contains_people_or_children_flag": false,
+      "rel_path": "placeholders/plugged_in_fellowship_jan22_2027_tba.jpg",
+      "gcs_uri": "gs://<GCS_MEDIA_BUCKET>/placeholders/plugged_in_fellowship_jan22_2027_tba.jpg",
+      "bytes": 719831,
+      "sha256": "548e77b91b966852aa3d27881b06c8b87dfea905596ed144a1203ffb64859b8e",
+      "status": "approved_and_uploaded_to_wp",
+      "wp_media_id": 9017,
+      "wp_source_url": "https://missionchurchcooljc.com/wp-content/uploads/2026/12/plugged-in-fellowship-jan22-2027-tba.jpg"
+    },
+    {
+      "source": "placeholders",
+      "filename": "abypu_youth_jan29_placeholder_tba.jpg",
+      "artifact_source": "abypu_youth_jan29_placeholder_tba_1796933823932.jpg",
+      "category": "abypu_youth",
+      "description": "ABYPU Quarterly Youth Service \u2014 Friday, January 29, 2027 (All-Day / Time TBA)",
+      "target_date": "2027-01-29",
+      "contains_people_or_children_flag": false,
+      "rel_path": "placeholders/abypu_youth_jan29_placeholder_tba.jpg",
+      "gcs_uri": "gs://<GCS_MEDIA_BUCKET>/placeholders/abypu_youth_jan29_placeholder_tba.jpg",
+      "bytes": 683022,
+      "sha256": "a8a8f82a03453bc7777b50e827f7309f6ae4a9f44509ea6cd5f2145a21927485",
+      "status": "approved_and_uploaded_to_wp",
+      "wp_media_id": 9018,
+      "wp_source_url": "https://missionchurchcooljc.com/wp-content/uploads/2026/12/abypu-youth-jan29-2027-tba.jpg"
     }
   ]
 }

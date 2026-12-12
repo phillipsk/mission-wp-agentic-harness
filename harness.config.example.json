@@ -1,0 +1,30 @@
+{
+  "gcpProjectId": "YOUR_GCP_PROJECT_ID",
+  "gcsMediaBucket": "YOUR_PRIVATE_GCS_MEDIA_BUCKET",
+  "cloudRunBaseUrl": "https://your-cloud-run-service.example.run.app",
+  "wpSiteUrl": "https://your-wordpress-site.example",
+  "wpPublishEndpoint": "https://your-wordpress-site.example/wp-json/mission/v1/publish",
+  "wpUsername": "wp-automation-user",
+  "approvalSecretName": "MISSION_APPROVAL_SECRET",
+  "operatorEmail": "operator@example.com",
+  "driveAccountEmail": "drive-admin@example.com",
+  "churchSenderEmail": "office@example.org",
+  "churchPublicPhone": "(555) 010-0000",
+  "bandGroupId": "YOUR_BAND_GROUP_ID",
+  "bandShareUrl": "https://www.band.us/n/EXAMPLE",
+  "gmailWatchTopic": "projects/YOUR_GCP_PROJECT_ID/topics/wp-harness-gmail-watch",
+  "gmailSyncQuery": "in:inbox -from:me -subject:\"[Approval Needed]\" (from:office@example.org OR from:band.us)",
+  "localFmsExportsDir": "./local-exports/",
+  "fourthTuesdayPrayerRooms": [
+    {
+      "name": "Example Prayer Room",
+      "facilitators": [
+        "Leader A",
+        "Leader B"
+      ],
+      "meetingId": "000 0000 0000",
+      "passcode": "STORED_IN_HARNESS_LOCAL_OR_GCS",
+      "zoomUrl": "https://zoom.us/j/00000000000?pwd=STORED_IN_HARNESS_LOCAL_OR_GCS"
+    }
+  ]
+}

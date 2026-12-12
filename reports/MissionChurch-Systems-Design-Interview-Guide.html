@@ -161,7 +161,7 @@
       <div class="arch-col">
         <h4>1. Ingestion Sources</h4>
         <ul>
-          <li><strong>Gmail Inbox:</strong> Constant Contact &amp; <code>missionchurch1@gmail.com</code> announcements/flyers arriving in <code>${OPERATOR_EMAIL}</code></li>
+          <li><strong>Gmail Inbox:</strong> Constant Contact &amp; <code>${CHURCH_SENDER_EMAIL}</code> announcements/flyers arriving in <code>${OPERATOR_EMAIL}</code></li>
           <li><strong>BAND Community:</strong> Album photos, post text, overall descriptions, and attached schedule metadata</li>
           <li><strong>Monthly Calendars:</strong> Multi-event PNG/email calendars parsed into individual net-new items</li>
           <li><strong>Triggers:</strong> Cloud Pub/Sub push (<code>/api/webhooks/gmail-push</code>) + 15-min Cloud Scheduler (<code>mission-church-watch-poll</code>)</li>
@@ -270,7 +270,7 @@
 <section id="incident">
   <h2>5. Real-World Incident Post-Mortem: Why 20 Duplicate Emails Fired at 4:01 AM</h2>
   <div class="callout-warn">
-    <strong>Observed Live Today (Nov 20, 2026):</strong> Inspecting your <code>${OPERATOR_EMAIL}</code> inbox and Cloud Run logs revealed <strong>20 duplicate <code>[Mission Church Approval Needed]</code> emails</strong> sent in a 31-second burst (<code>04:01:11–04:01:42 AM EST</code>) for 3 real Constant Contact church emails (Christmas Candlelight Service ×9, Christmas Gift Exchange ×6, Friday Prayer Service ×5).
+    <strong>Observed Live Incident:</strong> Inspecting the operator Gmail inbox (<code>${OPERATOR_EMAIL}</code>) and Cloud Run logs revealed <strong>20 duplicate <code>[Mission Church Approval Needed]</code> emails</strong> sent in a 31-second burst (<code>04:01:11–04:01:42 AM EST</code>) for 3 real Constant Contact church emails (Christmas Candlelight Service ×9, Christmas Gift Exchange ×6, Friday Prayer Service ×5).
   </div>
   <div class="grid-2">
     <div class="card">
@@ -278,7 +278,7 @@
       <h3>1. Pub/Sub Concurrency Race Condition</h3>
       <p>Cloud Run logs showed <strong>29 concurrent <code>POST /api/webhooks/gmail-push</code> requests</strong> arriving between <code>09:00:51Z</code> and <code>09:01:42Z</code>. Because <code>watchAndPrepareDrafts()</code> executes a read-modify-write cycle (<code>loadStore()</code> → 10–15s Gemini + image generation → <code>sendApprovalEmail()</code> → <code>saveStore()</code>) with <strong>no in-memory mutex or atomic Firestore claim</strong>, overlapping webhook invocations all read stale <code>processedSourceIds</code> before the first request saved, firing duplicate emails in parallel.</p>
       <h3>2. Self-Triggering Feedback Loop</h3>
-      <p>Every outgoing <code>[Mission Church Approval Needed]</code> email modifies the Gmail mailbox history, triggering another Gmail Pub/Sub notification! Combined with <code>DEFAULT_GMAIL_QUERY</code> matching broad <code>"missionchurch1@gmail.com"</code> mentions anywhere in a thread/body (without <code>-from:me -subject:"[Mission Church Approval Needed]"</code>), outgoing approval emails can keep waking up the webhook.</p>
+      <p>Every outgoing <code>[Mission Church Approval Needed]</code> email modifies the Gmail mailbox history, triggering another Gmail Pub/Sub notification! Combined with <code>DEFAULT_GMAIL_QUERY</code> matching broad <code>${CHURCH_SENDER_EMAIL}</code> mentions anywhere in a thread/body (without <code>-from:me -subject:"[Mission Church Approval Needed]"</code>), outgoing approval emails can keep waking up the webhook.</p>
     </div>
     <div class="card">
       <span class="pill p-green">Production Remediation Pattern</span>

@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { claimSourceId } from "./firestore-store.js";
 import { resolveGeminiApiKey } from "./gemini-concierge.js";
 import {
@@ -10,10 +11,40 @@ import {
   sanitizePublicCopy,
 } from "./wordpress-publisher.js";
 
+function loadHarnessConfig() {
+  try {
+    const dir = path.dirname(fileURLToPath(import.meta.url));
+    const candidates = [
+      path.resolve(dir, "../harness.local.json"),
+      path.resolve(process.cwd(), "harness.local.json"),
+    ];
+    for (const p of candidates) {
+      if (fs.existsSync(p)) {
+        return JSON.parse(fs.readFileSync(p, "utf8")) || {};
+      }
+    }
+  } catch {
+    // Ignore missing or unreadable local override config
+  }
+  return {};
+}
+
+const HARNESS_CFG = loadHarnessConfig();
 const DEFAULT_PUBLIC_BASE_URL =
-  process.env.PUBLIC_BASE_URL || "https://your-cloud-run-service.example.run.app";
+  process.env.PUBLIC_BASE_URL ||
+  HARNESS_CFG.cloudRunBaseUrl ||
+  "https://your-cloud-run-service.example.run.app";
+const DEFAULT_OPERATOR_EMAIL =
+  process.env.OPERATOR_EMAIL || HARNESS_CFG.operatorEmail || "operator@example.com";
+const DEFAULT_SENDER_EMAIL =
+  process.env.CHURCH_SENDER_EMAIL || HARNESS_CFG.churchSenderEmail || "office@example.org";
+const DEFAULT_BAND_KEY = process.env.BAND_KEY || HARNESS_CFG.bandGroupId || "YOUR_BAND_GROUP_ID";
+const DEFAULT_BAND_SHARE_URL =
+  process.env.BAND_SHARE_URL || HARNESS_CFG.bandShareUrl || "https://www.band.us/n/EXAMPLE";
 const DEFAULT_GMAIL_QUERY =
-  'in:inbox -from:me -subject:"[Mission Church Approval Needed]" (from:missionchurch1@gmail.com OR from:missionchurch@missionchurchofchrist.ccsend.com OR from:missionchurch1-gmail.com@shared1.ccsend.com OR from:band.us)';
+  process.env.GMAIL_SYNC_QUERY ||
+  HARNESS_CFG.gmailSyncQuery ||
+  `in:inbox -from:me -subject:"[Approval Needed]" (from:${DEFAULT_SENDER_EMAIL} OR from:band.us)`;
 
 function normalizeEventDedupKey(title = "", startDate = "", dateDisplay = "") {
   const cleanTitle = String(title || "")
@@ -276,8 +307,8 @@ async function fetchRemoteImageAsBase64(imageUrl) {
 }
 
 export async function runGmailSync({
-  targetInbox = "${OPERATOR_EMAIL}",
-  senderFilter = "missionchurch1@gmail.com",
+  targetInbox = DEFAULT_OPERATOR_EMAIL,
+  senderFilter = DEFAULT_SENDER_EMAIL,
 } = {}) {
   const token = await fetchGmailTokenIfConfigured();
   if (!token) {
@@ -286,7 +317,7 @@ export async function runGmailSync({
       targetInbox,
       senderFilter,
       messagesFound: 0,
-      note: "Set GMAIL_ACCESS_TOKEN or GMAIL_CLIENT_ID + GMAIL_CLIENT_SECRET + GMAIL_REFRESH_TOKEN to pull live emails from missionchurch1@gmail.com into ${OPERATOR_EMAIL}. Local Downloads flyer scanning remains active.",
+      note: `Set GMAIL_ACCESS_TOKEN or GMAIL_CLIENT_ID + GMAIL_CLIENT_SECRET + GMAIL_REFRESH_TOKEN to pull live emails from ${senderFilter} into ${targetInbox}. Local Downloads flyer scanning remains active.`,
     };
   }
 
@@ -302,7 +333,7 @@ export async function runGmailSync({
       targetInbox,
       senderFilter,
       messagesFound: 0,
-      note: "Gmail API returned a non-200 status; verify OAuth scope gmail.readonly for ${OPERATOR_EMAIL}.",
+      note: `Gmail API returned a non-200 status; verify OAuth scope gmail.readonly for ${targetInbox}.`,
     };
   }
   const listData = await listRes.json();
@@ -354,13 +385,13 @@ export async function runBandSync(publicDir) {
   if (bandToken) {
     try {
       const res = await fetch(
-        `https://openapi.band.us/v2/band/posts?access_token=${encodeURIComponent(bandToken)}&band_key=${encodeURIComponent(process.env.BAND_KEY || "<BAND_GROUP_ID>")}`
+        `https://openapi.band.us/v2/band/posts?access_token=${encodeURIComponent(bandToken)}&band_key=${encodeURIComponent(DEFAULT_BAND_KEY)}`
       );
       if (res.ok) {
         const json = await res.json();
         return {
           mode: "live-band-openapi",
-          bandId: "<BAND_GROUP_ID>",
+          bandId: DEFAULT_BAND_KEY,
           postsFetched: json?.result_data?.items?.length || 0,
           items: json?.result_data?.items || [],
           curatedAlbumsCount: albums.length,
@@ -374,8 +405,8 @@ export async function runBandSync(publicDir) {
 
   return {
     mode: "curated-band-manifest",
-    bandId: "<BAND_GROUP_ID>",
-    bandUrl: "https://www.band.us/n/ada0bcJfJ1f9z",
+    bandId: DEFAULT_BAND_KEY,
+    bandUrl: DEFAULT_BAND_SHARE_URL,
     curatedAlbumsCount: albums.length,
     curatedPhotosCount: manifestPhotos.length,
     albums,
@@ -385,7 +416,7 @@ export async function runBandSync(publicDir) {
 }
 
 export async function registerGmailWatch({
-  topicName = process.env.GMAIL_WATCH_TOPIC || "projects/<GCP_PROJECT_ID>/topics/mission-church-gmail-watch",
+  topicName = process.env.GMAIL_WATCH_TOPIC || HARNESS_CFG.gmailWatchTopic || "projects/YOUR_GCP_PROJECT_ID/topics/wp-harness-gmail-watch",
 } = {}) {
   const token = await fetchGmailTokenIfConfigured();
   if (!token) {
@@ -430,7 +461,7 @@ function escapeHtmlBasic(str) {
 
 export async function sendApprovalEmail({
   draft,
-  recipient = "${OPERATOR_EMAIL}",
+  recipient = DEFAULT_OPERATOR_EMAIL,
   publicBaseUrl = DEFAULT_PUBLIC_BASE_URL,
 }) {
   const token = await fetchGmailTokenIfConfigured();
@@ -774,7 +805,7 @@ export async function watchAndPrepareDrafts({
         summary: structured.summary,
         imageUrl: `/assets/photos/${photo.filename}`,
         ctaLabel: "View on BAND ↗",
-        externalUrl: photo.band_url || "https://www.band.us/n/ada0bcJfJ1f9z",
+        externalUrl: photo.band_url || DEFAULT_BAND_SHARE_URL,
         status: "pending_approval",
         createdAt: new Date().toISOString(),
       };
@@ -873,7 +904,7 @@ export async function ingestExternalBandPosts({
       rawDescription: (overallDescription || schedule.description || "").slice(0, 1200),
       imageUrl: photoUrl,
       ctaLabel: structured.ctaLabel,
-      externalUrl: post.postUrl || "https://www.band.us/n/ada0bcJfJ1f9z",
+      externalUrl: post.postUrl || DEFAULT_BAND_SHARE_URL,
       status: "pending_approval",
       createdAt: new Date().toISOString(),
     };

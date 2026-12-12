@@ -1,27 +1,32 @@
-# Mission Church COOLJC — Agentic WordPress Overhaul & Cloud Sync Harness
+# Agentic WordPress Harness (AI-Orchestrated CMS & Cloud Sync)
 
-An **autonomous, AI-orchestrated WordPress wrapper and cloud publishing pipeline** built for **Mission Church of Our Lord Jesus Christ** (`https://missionchurchcooljc.com`, 130 Highland Avenue, Somerville, MA 02143).
+> **Generalized AI Agentic Harness for WordPress** — enabling **Antigravity**, **OpenAI Codex**, **Claude Code**, and **Google Cloud Run + Gemini** to safely manage WordPress content, Modern Events Calendar schedules, Elementor UI parity, and media pipelines through structured context engineering, human-in-the-loop approval gates, and an HMAC-SHA256 REST bridge.
+>
+> **Production Case Study:** Built and battle-tested for **Mission Church COOLJC** ([`https://missionchurchcooljc.com`](https://missionchurchcooljc.com)).
 
-- **Live Production WordPress Site:** https://missionchurchcooljc.com
-- **Cloud Run AI Orchestrator & Next-Gen MVP Companion Repo:** https://github.com/phillipsk/mission-church-web
-- **Live Cloud Run Service URL:** https://your-cloud-run-service.example.run.app
+[![Agent Contract: AGENTS.md](https://img.shields.io/badge/Agent_Contract-AGENTS.md-2563eb?style=flat-square)](./AGENTS.md)
+[![Claude Digest: CLAUDE.md](https://img.shields.io/badge/Claude_Digest-CLAUDE.md-7c3aed?style=flat-square)](./CLAUDE.md)
+[![Systems Design Guide](https://img.shields.io/badge/Architecture-Interview_Guide-0f766e?style=flat-square)](./reports/MissionChurch-Systems-Design-Interview-Guide.html)
 
 ---
 
-## Why This Harness Exists ("Agentic WordPress Wrapper Architecture")
+## Why an "Agentic WordPress Harness"?
 
-While evaluating a standalone modern native web architecture (`phillipsk/mission-church-web` on Google Cloud Run + Firestore, running at ~\$0.14/month idle), the church board opted to **preserve `missionchurchcooljc.com` on WordPress + Elementor** while refreshing its design, security posture, and content workflow.
+When organizations already rely on **WordPress + Elementor + Modern Events Calendar (MEC)**, forcing a full custom rewrite often creates editorial friction and committee churn. Instead, this repository **wraps** an existing WordPress site in a structured, multi-agent harness:
 
-Instead of abandoning the Google Cloud AI backend or manually copying monthly calendars and event flyers into WordPress every week, this project turns the Cloud Run Node.js + Gemini 2.5 Flash service into an **Agentic Automation & UI Harness** that wraps WordPress (`missionchurchcooljc.com`):
-
-1. **Automated Email, Flyer & Calendar Triage (Every 15 Minutes):** Cloud Scheduler (`mission-church-watch-poll`) + Gmail Pub/Sub watch incoming emails from `missionchurch1@gmail.com`, Constant Contact bulletins, and BAND community updates.
-2. **Smart Classification (`recurring_event` vs. `special_event` vs. `announcement_post`):**
-   - **`recurring_event`:** Routine weekly services already on Modern Events Calendar (Sunday Worship `12 PM`, Monday `6:30 AM` Prayer, Tue–Thu `7 AM` Prayer Line, Tuesday `7:30 PM` Bible Study) are automatically separated and **skipped** to prevent duplicate clutter.
-   - **`special_event`:** Net-new dated ministry gatherings, monthly `Shepherd's Kitchen` dates, guest speakers, and fellowships target **both WordPress Posts and Modern Events Calendar (`mec-events`)**.
-   - **`announcement_post`:** General news, building fund updates, or BAND highlights target **WordPress Posts only** (`createMecEvent: false`).
-3. **Privacy-Preserving Copy Sanitization:** Deterministic + LLM rules strip regular lay participant contact info (`Brother X` / `Sister Y`, personal emails/phones) while preserving billed clergy and speakers (`Bishop`, `Pastor`, `Apostle`, `Elder`, `First Lady`, etc.).
-4. **Dual Image Studio + 1-Click HMAC Publishing:** Each event pairs **Option A (Original Flyer)** with **Option B (Gemini 2.5 Flash bespoke editorial graphic)** and emails an HTML approval card to `${OPERATOR_EMAIL}`. Clicking **Publish** pushes media, Gutenberg post HTML, and M.E. Calendar date/time database rows over an HMAC-SHA256 authenticated REST bridge (`/wp-json/mission/v1/publish`)—bypassing Sharefaith MU-plugin restrictions on WordPress Application Passwords and WP REST meta limitations on MEC schedules.
-5. **Full-Site WordPress Overhaul & Elementor UI Parity Engine:** Reorders top navigation above hero imagery across every inner page, upgrades static legacy banners into curated **Multi-Photo Ken-Burns Hero Sliders**, enriches 10 previously empty ministry accordion tabs, eliminates 4 zero-usage plugins (`0` known vulnerabilities via `WPVulnerability`), fixes mobile layout collisions, and standardizes the footer.
+1. **Context Engineering Over Ad-Hoc Prompting (`context/` + `AGENTS.md` + `CLAUDE.md`):**
+   - Agents load versioned event taxonomies, holiday exclusions, lay-PII redaction rules, media asset catalogs, and **Architecture Decision Records (`ADR-001`–`ADR-005`)** so every session respects past engineering and editorial decisions.
+2. **Automated Cloud Triage + Human-in-the-Loop Gate (`cloud-orchestrator/`):**
+   - Watches Gmail bulletins, monthly calendars, and BAND community updates via **Cloud Scheduler + Gmail Pub/Sub**.
+   - **Gemini 2.5 Flash** classifies each entry into `recurring_event` *(skipped to avoid weekly spam)*, `special_event` *(Post + MEC Calendar)*, or `announcement_post` *(Post only)*, redacts lay member contact details while preserving clergy/speakers, and emails **HMAC-SHA256 signed 1-click approval links** to the site operator.
+3. **HMAC-SHA256 WordPress REST Bridge (`wordpress-plugin/mission-church-cloud-sync.php`):**
+   - Many managed WordPress hosts strip standard Application Passwords via MU-plugins, and MEC's default REST endpoint omits schedule metadata. This lightweight PHP bridge verifies `X-Mission-Signature` (`hash_equals`) and atomically sideloads media, creates `wp_posts`, and populates `wp_mec_events` + `wp_mec_dates`—without requiring FTP or cPanel access.
+4. **Zero-Prompt Media Sideloader (`scripts/wp-media-upload.py`):**
+   - Once flyers pass the **Session Visual Approval Gate (`ADR-004`)**, agents batch-upload approved images directly via the HMAC bridge (resolving `MISSION_APPROVAL_SECRET` at runtime from **GCP Secret Manager**).
+5. **Version-Controlled Elementor UI Layer (`wordpress-ui/`):**
+   - One Git-tracked CSS/JS enhancement script normalizes navigation bars, Ken-Burns hero sliders, mobile spacing, ministry tabs, and footer parity across pages without corrupting Elementor JSON templates.
+6. **Public/Private Config Separation (`harness.config.example.json` + `scripts/verify_public_hygiene.py`):**
+   - Live emails, GCP project/bucket IDs, BAND IDs, and private meeting credentials stay out of Git in gitignored `harness.local.json` (and private **Google Cloud Storage** + **GCP Secret Manager**), guarded by an automated pre-commit hygiene scanner.
 
 ---
 
@@ -29,56 +34,59 @@ Instead of abandoning the Google Cloud AI backend or manually copying monthly ca
 
 ```mermaid
 flowchart LR
-    subgraph Sources ["Church Communication Sources"]
-        GMAIL["Gmail Inbox<br/>(missionchurch1@gmail.com &amp; Constant Contact)"]
-        BAND["BAND Community<br/>(Text + Overall Description + Flyer)"]
-        CAL["Monthly Church Calendars<br/>(PDF / PNG / Email Table)"]
+    subgraph Agents ["AI Agents & Context Layer"]
+        CONTRACT["AGENTS.md &amp; CLAUDE.md<br/>+ context/ADRs &amp; Taxonomy"]
+        TOOLING["Interactive Agents<br/>(Antigravity · Codex · Claude)"]
+        UPLOADER["scripts/wp-media-upload.py<br/>(Runtime GCP Secret Manager)"]
     end
 
-    subgraph CloudRun ["Google Cloud Run Orchestrator (mission-church-web)"]
+    subgraph CloudRun ["Google Cloud Run Orchestrator"]
         SCHED["Cloud Scheduler (*/15 min)<br/>+ Gmail Pub/Sub Push"]
-        TRIAGE["Gemini 2.5 Flash Triage &amp; Privacy Filter<br/>(recurring_event | special_event | announcement_post)"]
-        IMGGEN["Dual Image Pipeline<br/>Option A: Original · Option B: gemini-2.5-flash-image"]
-        FS[("Cloud Firestore<br/>app_state/mission_church")]
+        TRIAGE["Gemini 2.5 Flash Triage<br/>&amp; Lay-PII Sanitizer"]
+        FS[("Cloud Firestore<br/>Idempotent State")]
     end
 
-    subgraph Approval ["Human-in-the-Loop Gate"]
-        EMAIL["Approval Email -> ${OPERATOR_EMAIL}<br/>HMAC-Signed 1-Click Publish / Draft Links"]
+    subgraph Gate ["Dual Human-in-the-Loop Gate"]
+        VISUAL["Session Visual Gate<br/>(Side-by-Side Thumbnails)"]
+        EMAIL["Signed Approval Email<br/>(1-Click HMAC Links)"]
     end
 
-    subgraph WordPress ["Live WordPress Site (missionchurchcooljc.com)"]
-        API["Code Snippets REST Bridge<br/>/wp-json/mission/v1/publish &amp; /backup"]
-        MEDIA["WP Media Library<br/>(Sideloaded Flyers + 18 Curated Photos)"]
-        POSTS["WordPress Posts &amp; MEC Events<br/>(wp_posts + wp_mec_events + wp_mec_dates)"]
-        UI["Elementor Custom Code (#8871)<br/>Unified Top Nav · Multi-Photo Sliders · UI Polish"]
+    subgraph WordPress ["Target WordPress + Elementor + MEC"]
+        BRIDGE["PHP HMAC REST Bridge<br/>/wp-json/mission/v1/publish"]
+        DB["WP Media + wp_posts<br/>+ wp_mec_events / dates"]
+        UI["Elementor Custom Code<br/>Unified Nav · Sliders · Parity"]
     end
 
-    GMAIL --> SCHED
-    BAND --> TRIAGE
-    CAL --> TRIAGE
-    SCHED --> TRIAGE
-    TRIAGE -->|Special Event / Post| IMGGEN
-    TRIAGE -->|Routine Recurring Weekly| SKIP["Skipped (Already in MEC)"]
-    IMGGEN --> FS
-    FS --> EMAIL
-    EMAIL -->|HMAC-SHA256 Signed Request| API
-    API --> MEDIA
-    API --> POSTS
+    CONTRACT --> TOOLING
+    TOOLING --> VISUAL
+    VISUAL --> UPLOADER
+    SCHED --> TRIAGE --> FS --> EMAIL
+    UPLOADER -->|X-Mission-Signature HMAC| BRIDGE
+    EMAIL -->|X-Mission-Signature HMAC| BRIDGE
+    BRIDGE --> DB
     UI --> WordPress
 ```
 
 ---
 
-## Key Overhaul Results (Before vs. After)
+## Quickstart: Adapt This Harness for Your Own WordPress Site
 
-| Area | Before Overhaul | After Overhaul |
-| :--- | :--- | :--- |
-| **Security & Updates** | Outdated `Modern Events Calendar Lite` (`7.37.0`) & themes; persistent `Ekklesia360` admin error banner | **All plugins & themes current (`0` updates pending)**; **`0` known vulnerabilities** (`WPVulnerability 5.1.6`); `Ekklesia360` deactivated |
-| **Plugin & Theme Footprint** | `24` active plugins (4 with `0` usage across all 14 pages, 106 posts, 110 events); 5 installed themes | **`20` Active / `4` Inactive** audited candidates ([HTML Report](./reports/deactivated-plugins-and-drafts-report.html)); **2 clean themes** (`Hello Elementor` + `Twenty Twenty-Five` fallback) |
-| **Timezone & Site Health** | Manual `UTC-4` offset causing M.E. Calendar DST warnings | Configured to **`America/New_York`**; WordPress Site Health **`Good` (`0` Critical Issues)** |
-| **Header & Hero Parity** | Inner pages placed Nav Menu *below* single static thumbnails (some still using 2022 Good Friday flyers); `/ministries/` missing hero heading | **Unified Top Navigation Bar** above a curated **Multi-Photo Ken-Burns Hero Slider** (`18` freshly uploaded congregation photos) on every inner page |
-| **Page-by-Page UX & Content** | `/ministries/` `"Why We Serve"` mobile `-30px` overlap + 10 empty accordion tabs; typos on `/`, `/give/`, `http://` YT thumbs on `/message-nuggets/`; broken `mailtoMISSIONCHURCH1@...` & `© 2025` footer | Clean **`+12px` mobile spacing**; **all 10 ministry tabs enriched** with copy, schedules & CTAs; typos & HTTPS fixed; `/contact/` info card added; global **`mailto:missionchurch1@gmail.com` & `© 2026`** footer parity |
-| **Cloud Publishing Bridge** | Blocked by Sharefaith MU-plugin stripping WP Application Passwords & MEC REST omitting dates | **HMAC-SHA256 `/wp-json/mission/v1/publish`** (`Code Snippets` Bridge) atomically uploads media, creates posts, and populates `wp_mec_events` / `wp_mec_dates` |
+1. **Create your local (gitignored) configuration:**
+   ```bash
+   cp harness.config.example.json harness.local.json
+   chmod 600 harness.local.json
+   ```
+   Fill in your WordPress URL, operator email, GCP project ID, and private GCS bucket (or pull from your private GCS bucket: `gcloud storage cp gs://YOUR_BUCKET/config/harness.local.json harness.local.json`).
+2. **Install the HMAC REST bridge in WordPress:**
+   - Add `wordpress-plugin/mission-church-cloud-sync.php` via Code Snippets or as a custom plugin and configure `MISSION_APPROVAL_SECRET` in WordPress + **GCP Secret Manager**.
+3. **Customize your domain rules:**
+   - Update `context/event-taxonomy-and-rules.md`, `context/ministry-knowledge-base.json`, and `context/ADRs/` for your organization's calendar policies and privacy rules.
+4. **Point your AI agent at the harness:**
+   - Open the repo in **Antigravity**, **Codex**, or **Claude Code**—the agent reads `AGENTS.md` / `CLAUDE.md` automatically.
+5. **Run the hygiene check before every commit:**
+   ```bash
+   python3 scripts/verify_public_hygiene.py
+   ```
 
 ---
 
@@ -86,52 +94,48 @@ flowchart LR
 
 ```text
 mission-wp-agentic-harness/
-├── README.md                                        # Architecture & overhaul documentation
-├── .gitignore                                       # Blocks .env, secrets, and local keys
+├── AGENTS.md                                        # Universal agent contract (Codex / Antigravity / generic)
+├── CLAUDE.md                                        # Concise Claude Code operational digest
+├── README.md                                        # Architecture, case study & quickstart
+├── harness.config.example.json                      # Safe template for gitignored harness.local.json
+├── .gitignore                                       # Blocks harness.local.json, .env*, private reports & __pycache__
 ├── wordpress-plugin/
-│   └── mission-church-cloud-sync.php                # Secret-free PHP REST bridge (/wp-json/mission/v1/publish & /backup)
+│   └── mission-church-cloud-sync.php                # Secret-free PHP HMAC REST bridge (/wp-json/mission/v1/publish & /backup)
 ├── wordpress-ui/
-│   └── mission-elementor-ui-overhaul.html           # Sitewide Elementor Custom Code CSS + JS overhaul engine
-├── context/
-│   ├── README.md                                    # Knowledge Base guide (Rules vs Policies vs ADRs vs Living Dashboard)
-│   ├── event-taxonomy-and-rules.md                  # Event categorization, holiday overrides, Zoom links & approval gate policy
-│   ├── ministry-knowledge-base.json                 # Machine-readable church schedule, rooms & policy rules JSON
-│   └── ADRs/                                        # Architecture & Editorial Decision Records (ADR-001 through ADR-004)
+│   ├── mission-elementor-ui-overhaul.html           # Sitewide Elementor Custom Code CSS + JS overhaul engine
+│   └── revisions/                                   # Versioned pre-change snapshots (v1–v5)
 ├── cloud-orchestrator/
-│   ├── wordpress-publisher.js                       # Calendar/flyer Gemini triage, privacy redaction, dual images & WP bridge client
+│   ├── wordpress-publisher.js                       # Calendar/flyer Gemini triage, privacy redaction & WP bridge client
 │   └── sync-pipeline.js                             # Gmail Watch, BAND ingest, approval emailer & recurring-event filter
+├── scripts/
+│   ├── wp-media-upload.py                           # Zero-prompt HMAC media uploader (Secret Manager + harness.local.json)
+│   └── verify_public_hygiene.py                     # Automated scanner blocking PII, local paths & secrets in tracked files
+├── context/
+│   ├── README.md                                    # Context Engineering layer guide
+│   ├── event-taxonomy-and-rules.md                  # Event categorization, holiday overrides & approval gate rules
+│   ├── ministry-knowledge-base.json                 # Machine-readable schedule, taxonomy & media policy JSON
+│   ├── media-asset-catalog.json                     # Searchable index of GCS media library assets
+│   └── ADRs/                                        # Architecture & Editorial Decision Records (ADR-001 through ADR-005)
 └── reports/
-    ├── mission-church-living-dashboard.html         # Continuously updated Living Project Dashboard (live site links, follow-ups & archive)
-    └── deactivated-plugins-and-drafts-report.html   # Interactive HTML audit report with plugin homepage URLs & draft preview links
+    ├── README.md                                    # Public vs. GCS-backed private reports guide
+    └── MissionChurch-Systems-Design-Interview-Guide.html  # End-to-end architecture & Pub/Sub post-mortem deep dive
 ```
 
 ---
 
-## How This Harness Works End-to-End
+## Production Case Study Highlights (Mission Church COOLJC)
 
-1. **Automated Background Ingestion (`Cloud Run` → `WordPress HMAC REST Bridge`):**
-   - Cloud Scheduler (`mission-church-watch-poll`) + Gmail Pub/Sub watch incoming emails/flyers (`cloud-orchestrator/sync-pipeline.js`), classify events against church rules (`context/ministry-knowledge-base.json`), redact lay PII, prepare dual preview visuals (`Original` vs. `Gemini 2.5 Flash Image`, `~$0.039/image` paid API or `$0` SVG fallback), and email signed 1-click approval buttons to `${OPERATOR_EMAIL}`.
-   - Approving sends an **HMAC-SHA256 signed `POST`** to `/wp-json/mission/v1/publish` (`wordpress-plugin/mission-church-cloud-sync.php`) inside WordPress, sideloading media and writing `wp_posts`, `mec-events`, and `wp_mec_dates` atomically (bypassing Sharefaith MU-plugin blocks on Application Passwords and read-only MEC REST limitations).
-2. **Interactive Antigravity Sessions (`Gmail/Drive OAuth CLIs` + `Browser Subagent` + `Session Visual Approval Gate`):**
-   - Native `gmail` and `gdrive` OAuth CLIs inspect calendars and compose PDF-attached admin drafts without `.env.local` token drift; the Browser Subagent updates Elementor Custom Code (`#8962` `<head>` + `#8871` `</body>`), repeating MEC rules, and plugin updates, while pausing at the **Session Visual Approval Gate** (`ADR-004`) whenever a net-new or AI image needs side-by-side preview before WordPress upload.
-
----
-
-## Relationship Between Repositories
-
-- **[phillipsk/mission-wp-agentic-harness](https://github.com/phillipsk/mission-wp-agentic-harness)** *(this repository)*: WordPress-focused overhaul assets, Elementor sitewide enhancement layer, PHP HMAC sync bridge, interactive plugin/draft review report, and synced cloud triage modules.
-- **[phillipsk/mission-church-web](https://github.com/phillipsk/mission-church-web)**: Live Google Cloud Run deployment (`Dockerfile`, GitHub Actions CI/CD, Cloud Firestore store, `/login` Admin Studio, AI Concierge, native Board-reviewed white multi-page MVP, and active 15-minute `mission-church-watch-poll` runtime costing **~\$0.14/month idle**).
+| Area | Before Harness | After Harness |
+| :--- | :--- | :--- |
+| **Security & Updates** | Outdated plugins & themes; legacy `Ekklesia360` admin errors | All plugins/themes current; **`0` known vulnerabilities** (`WPVulnerability`); `4` unused plugins retired cleanly |
+| **Header & Hero Parity** | Inner pages placed nav *below* static thumbnails; stale 2022 flyers | **Unified Top Navigation Bar** above curated **Multi-Photo Ken-Burns Sliders** across inner pages |
+| **Page-by-Page UX** | Mobile spacing collisions, 10 empty ministry tabs, footer/link drift | Clean mobile spacing, all 10 ministry tabs enriched, unified footer contact & HTTPS fixes |
+| **Cloud Publishing Bridge** | Blocked by managed-host MU-plugin & read-only MEC REST endpoints | **HMAC-SHA256 `/wp-json/mission/v1/publish`** atomically sideloads media + writes `wp_posts`, `wp_mec_events`, `wp_mec_dates` |
+| **Cost & Media Governance** | Ad-hoc manual uploads & paid API image generation | Reusable GCS Media Asset Lake + flyer-only child/privacy policy (`$0.00` reuse first) |
 
 ---
 
-## Operational Accounts & Project Context
+## Security & Public Hygiene
 
-- **Website Operator Gmail (Antigravity Plugin Workflows):** `${OPERATOR_EMAIL}` — primary connected Gmail plugin account for cross-session admin drafts, legal review follow-ups, and form verification.
-- **Church Administrator Email (Live Site & Form Notifications):** `missionchurch1@gmail.com` — public contact address and live Fluent Forms `#3` notification recipient.
-- **Legacy Form Submissions Preservation:** `FMS Forms Plugin` remains intentionally **deactivated** (not deleted) so historical `Apostle's Hour Questions` and `Prayer Team Signup` submissions stay intact in WordPress until archived/exported, while the four zero-usage legacy plugins (`Ekklesia360`, `Galleries by Angie Makes`, `Ultimate Twitter Feeds`, and `Visual Bible Verse of the Day Widget`) have been removed.
-
----
-
-## Security Hygiene
-
-No API keys, WordPress credentials, OAuth refresh tokens, or HMAC secrets are committed to this repository. Runtime secrets (`MISSION_APPROVAL_SECRET`, `MISSION_CHURCH_GEMINI_API_KEY`, `MISSION_GMAIL_*`) live exclusively inside **Google Cloud Secret Manager** (`<GCP_PROJECT_ID>`) and WordPress server configuration.
+- Zero API keys, OAuth refresh tokens, WordPress credentials, or HMAC secrets are committed to this repository.
+- Live operational identifiers (operator emails, GCP project/bucket names, BAND group ID, Zoom passcodes, local paths, and internal HTML audit reports) are externalized to gitignored `harness.local.json` and private Google Cloud Storage (`gs://<GCS_MEDIA_BUCKET>/`), verified via [`scripts/verify_public_hygiene.py`](./scripts/verify_public_hygiene.py).
