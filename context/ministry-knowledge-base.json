@@ -129,6 +129,7 @@
     "virtualFridayPrayer": {
       "mecId": 5837,
       "excludedDates": [
+        "2026-12-18",
         "2026-12-25",
         "2027-01-01"
       ],

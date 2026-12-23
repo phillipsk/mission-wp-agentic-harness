@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: Mission Church Cloud Run Auto-Publisher & Sync Bridge
- * Description: Headless HMAC-SHA256 authenticated WordPress REST endpoints (/wp-json/mission/v1/publish and /wp-json/mission/v1/backup) deployed via Code Snippets for Cloud Run -> WordPress publishing (Posts + Modern Events Calendar + Media Sideloading).
- * Version: 1.0.0
+ * Description: Headless HMAC-SHA256 authenticated WordPress REST endpoints (/wp-json/mission/v1/inventory, /wp-json/mission/v1/publish, and /wp-json/mission/v1/backup) deployed via Code Snippets for Cloud Run -> WordPress publishing, updating, media sideloading, and cache flushing.
+ * Version: 1.1.0
  */
 
 if (!defined('ABSPATH')) {
@@ -36,6 +36,13 @@ function mission_verify_sig($req) {
 }
 
 add_action('rest_api_init', function () {
+    register_rest_route('mission/v1', '/inventory', array(
+        'methods' => 'GET',
+        'permission_callback' => function ($r) {
+            return current_user_can('edit_posts') || mission_verify_sig($r);
+        },
+        'callback' => 'mission_cloud_inventory_cb',
+    ));
     register_rest_route('mission/v1', '/publish', array(
         'methods' => 'POST',
         'permission_callback' => function ($r) {
@@ -105,112 +112,295 @@ function mission_t2mec($ts, $dh) {
     );
 }
 
+function mission_existing_mec_time($eid, $prefix, $default_hour) {
+    $hour = (int) get_post_meta($eid, "mec_{$prefix}_time_hour", true);
+    $min = get_post_meta($eid, "mec_{$prefix}_time_minutes", true);
+    $ampm = strtoupper((string) get_post_meta($eid, "mec_{$prefix}_time_ampm", true));
+    if ($hour > 0 && ($ampm === 'AM' || $ampm === 'PM')) {
+        $h24 = ($hour % 12) + ($ampm === 'PM' ? 12 : 0);
+        $min_str = sprintf('%02d', (int) $min);
+        return sprintf('%02d:%s', $h24, $min_str);
+    }
+    return sprintf('%02d:00', (int) $default_hour);
+}
+
+function mission_sync_mec_schedule($eid, $sd, $ed, $start_time, $end_time) {
+    $s = mission_t2mec($start_time, 12);
+    $e = mission_t2mec($end_time, 14);
+    $md = array(
+        'start' => array('date' => $sd, 'hour' => $s['hour'], 'minutes' => $s['minutes'], 'ampm' => $s['ampm']),
+        'end' => array('date' => $ed, 'hour' => $e['hour'], 'minutes' => $e['minutes'], 'ampm' => $e['ampm']),
+        'allday' => 0,
+        'hide_end_time' => 0,
+    );
+    update_post_meta($eid, 'mec_start_date', $sd);
+    update_post_meta($eid, 'mec_end_date', $ed);
+    update_post_meta($eid, 'mec_date', $md);
+    update_post_meta($eid, 'mec_start_time_hour', $s['hour']);
+    update_post_meta($eid, 'mec_start_time_minutes', $s['minutes']);
+    update_post_meta($eid, 'mec_start_time_ampm', $s['ampm']);
+    update_post_meta($eid, 'mec_start_day_seconds', $s['seconds']);
+    update_post_meta($eid, 'mec_end_time_hour', $e['hour']);
+    update_post_meta($eid, 'mec_end_time_minutes', $e['minutes']);
+    update_post_meta($eid, 'mec_end_time_ampm', $e['ampm']);
+    update_post_meta($eid, 'mec_end_day_seconds', $e['seconds']);
+    if (get_post_meta($eid, 'mec_repeat_status', true) === '') {
+        update_post_meta($eid, 'mec_repeat_status', 0);
+    }
+    update_post_meta($eid, 'mec_public', 1);
+
+    global $wpdb;
+    $t1 = $wpdb->prefix . 'mec_events';
+    $t2 = $wpdb->prefix . 'mec_dates';
+    $repeat_val = (string) get_post_meta($eid, 'mec_repeat_type', true);
+    if ($wpdb->get_var("SHOW TABLES LIKE '{$t1}'") === $t1) {
+        $wpdb->replace($t1, array(
+            'post_id' => $eid,
+            'start' => $sd,
+            'repeat' => $repeat_val,
+            'time_start' => $s['seconds'],
+            'time_end' => $e['seconds'],
+            'end' => $ed,
+        ));
+    }
+    if ($wpdb->get_var("SHOW TABLES LIKE '{$t2}'") === $t2) {
+        $tstart = strtotime($sd . ' 00:00:00') + $s['seconds'];
+        $tend = strtotime($ed . ' 00:00:00') + $e['seconds'];
+        $wpdb->delete($t2, array('post_id' => $eid));
+        $wpdb->insert($t2, array(
+            'post_id' => $eid,
+            'dstart' => $sd,
+            'dend' => $ed,
+            'tstart' => $tstart,
+            'tend' => $tend,
+            'public' => 1,
+        ));
+    }
+}
+
+function mission_cloud_inventory_cb($req) {
+    $per_page = max(1, min(100, (int) ($req->get_param('per_page') ?: 30)));
+    $allowed = array('publish', 'draft', 'future', 'pending', 'private');
+    $raw_statuses = array_filter(array_map('trim', explode(',', (string) ($req->get_param('statuses') ?: 'publish,draft,future'))));
+    $statuses = array_values(array_intersect($raw_statuses, $allowed));
+    if (empty($statuses)) {
+        $statuses = array('publish', 'draft', 'future');
+    }
+
+    $collect = function ($ptype) use ($per_page, $statuses) {
+        $items = get_posts(array(
+            'post_type' => $ptype,
+            'post_status' => $statuses,
+            'posts_per_page' => $per_page,
+            'orderby' => 'modified',
+            'order' => 'DESC',
+        ));
+        $out = array();
+        foreach ($items as $p) {
+            $thumb_id = (int) get_post_thumbnail_id($p->ID);
+            $row = array(
+                'id' => (int) $p->ID,
+                'postType' => $p->post_type,
+                'status' => $p->post_status,
+                'title' => $p->post_title,
+                'slug' => $p->post_name,
+                'date' => $p->post_date,
+                'modified' => $p->post_modified,
+                'link' => get_permalink($p->ID),
+                'editUrl' => admin_url("post.php?post={$p->ID}&action=edit"),
+                'featuredMediaId' => $thumb_id ?: null,
+                'featuredMediaUrl' => $thumb_id ? wp_get_attachment_url($thumb_id) : null,
+            );
+            if ($ptype === 'mec-events') {
+                $row['mec'] = array(
+                    'startDate' => (string) get_post_meta($p->ID, 'mec_start_date', true),
+                    'endDate' => (string) get_post_meta($p->ID, 'mec_end_date', true),
+                    'startHour' => (string) get_post_meta($p->ID, 'mec_start_time_hour', true),
+                    'startMinutes' => (string) get_post_meta($p->ID, 'mec_start_time_minutes', true),
+                    'startAmpm' => (string) get_post_meta($p->ID, 'mec_start_time_ampm', true),
+                    'endHour' => (string) get_post_meta($p->ID, 'mec_end_time_hour', true),
+                    'endMinutes' => (string) get_post_meta($p->ID, 'mec_end_time_minutes', true),
+                    'endAmpm' => (string) get_post_meta($p->ID, 'mec_end_time_ampm', true),
+                );
+            }
+            $out[] = $row;
+        }
+        return $out;
+    };
+
+    return new WP_REST_Response(array(
+        'ok' => true,
+        'posts' => $collect('post'),
+        'events' => $collect('mec-events'),
+    ), 200);
+}
+
 function mission_cloud_publish_cb($req) {
     $d = $req->get_json_params() ?: array();
-    $title = sanitize_text_field($d['title'] ?? '');
-    if (!$title) {
-        return new WP_REST_Response(array('error' => 'Title required'), 400);
+    $post_id = isset($d['postId']) ? (int) $d['postId'] : 0;
+    $event_id = isset($d['eventId']) ? (int) $d['eventId'] : 0;
+    $create_post = isset($d['createPost']) ? (bool) $d['createPost'] : ($post_id > 0 || $event_id <= 0);
+    $create_event = isset($d['createMecEvent']) ? (bool) $d['createMecEvent'] : ($event_id > 0 || $post_id <= 0);
+    $has_title = array_key_exists('title', $d) && trim((string) $d['title']) !== '';
+    $title = $has_title ? sanitize_text_field($d['title']) : '';
+
+    $needs_title = ($create_post && $post_id <= 0) || ($create_event && $event_id <= 0);
+    if ($needs_title && !$has_title) {
+        return new WP_REST_Response(array('error' => 'Title required when creating a new post or event'), 400);
     }
-    $content = wp_kses_post($d['content'] ?? '');
-    $excerpt = sanitize_textarea_field($d['excerpt'] ?? '');
-    $st = in_array($d['status'] ?? 'draft', array('draft', 'publish', 'future'), true) ? $d['status'] : 'draft';
-    $mid = mission_sideload_img($d);
+
+    $allowed_statuses = array('draft', 'publish', 'future', 'pending', 'private');
+    $st = in_array($d['status'] ?? 'draft', $allowed_statuses, true) ? $d['status'] : 'draft';
+    $explicit_mid = isset($d['featuredMediaId']) ? (int) $d['featuredMediaId'] : 0;
+    $mid = $explicit_mid > 0 ? $explicit_mid : mission_sideload_img($d);
+
     $res = array(
         'ok' => true,
         'featuredMediaId' => $mid ?: null,
         'featuredMediaUrl' => $mid ? wp_get_attachment_url($mid) : null,
     );
-    if (!isset($d['createPost']) || $d['createPost']) {
-        $pid = wp_insert_post(array(
-            'post_type' => 'post',
-            'post_title' => $title,
-            'post_content' => $content,
-            'post_excerpt' => $excerpt,
-            'post_status' => $st,
-            'post_author' => 2,
-        ), true);
-        if (!is_wp_error($pid)) {
-            if ($mid) {
-                set_post_thumbnail($pid, $mid);
+
+    $apply_optional_fields = function (&$args) use ($d, $has_title, $title, $allowed_statuses) {
+        if ($has_title) {
+            $args['post_title'] = $title;
+        }
+        if (array_key_exists('content', $d)) {
+            $args['post_content'] = wp_kses_post($d['content']);
+        }
+        if (array_key_exists('excerpt', $d)) {
+            $args['post_excerpt'] = sanitize_textarea_field($d['excerpt']);
+        }
+        if (array_key_exists('status', $d) && in_array($d['status'], $allowed_statuses, true)) {
+            $args['post_status'] = $d['status'];
+        }
+        if (!empty($d['postDate']) && preg_match('/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(?::\d{2})?$/', (string) $d['postDate'])) {
+            $local_dt = str_replace('T', ' ', (string) $d['postDate']);
+            if (strlen($local_dt) === 16) {
+                $local_dt .= ':00';
+            }
+            $args['post_date'] = $local_dt;
+            $args['post_date_gmt'] = get_gmt_from_date($local_dt);
+            $args['edit_date'] = true;
+        }
+    };
+
+    if ($create_post) {
+        if ($post_id > 0) {
+            if (get_post_type($post_id) !== 'post') {
+                return new WP_REST_Response(array('error' => 'Invalid postId'), 404);
+            }
+            $uargs = array('ID' => $post_id);
+            $apply_optional_fields($uargs);
+            $pid = count($uargs) > 1 ? wp_update_post($uargs, true) : $post_id;
+            if (is_wp_error($pid)) {
+                return new WP_REST_Response(array('error' => $pid->get_error_message()), 500);
+            }
+            if ($mid > 0) {
+                set_post_thumbnail($post_id, $mid);
             }
             $res['post'] = array(
-                'id' => $pid,
-                'status' => get_post_status($pid),
-                'link' => get_permalink($pid),
-                'editUrl' => admin_url("post.php?post={$pid}&action=edit"),
+                'id' => $post_id,
+                'updated' => true,
+                'status' => get_post_status($post_id),
+                'link' => get_permalink($post_id),
+                'editUrl' => admin_url("post.php?post={$post_id}&action=edit"),
             );
+        } else {
+            $cargs = array(
+                'post_type' => 'post',
+                'post_title' => $title,
+                'post_content' => wp_kses_post($d['content'] ?? ''),
+                'post_excerpt' => sanitize_textarea_field($d['excerpt'] ?? ''),
+                'post_status' => $st,
+                'post_author' => 2,
+            );
+            $apply_optional_fields($cargs);
+            $pid = wp_insert_post($cargs, true);
+            if (!is_wp_error($pid)) {
+                if ($mid > 0) {
+                    set_post_thumbnail($pid, $mid);
+                }
+                $res['post'] = array(
+                    'id' => $pid,
+                    'updated' => false,
+                    'status' => get_post_status($pid),
+                    'link' => get_permalink($pid),
+                    'editUrl' => admin_url("post.php?post={$pid}&action=edit"),
+                );
+            }
         }
     }
-    if (!isset($d['createMecEvent']) || $d['createMecEvent']) {
-        $eid = wp_insert_post(array(
-            'post_type' => 'mec-events',
-            'post_title' => $title,
-            'post_content' => $content,
-            'post_excerpt' => $excerpt,
-            'post_status' => $st,
-            'post_author' => 2,
-        ), true);
-        if (!is_wp_error($eid)) {
-            if ($mid) {
-                set_post_thumbnail($eid, $mid);
+
+    if ($create_event) {
+        if ($event_id > 0) {
+            if (get_post_type($event_id) !== 'mec-events') {
+                return new WP_REST_Response(array('error' => 'Invalid eventId'), 404);
             }
-            $sd = preg_match('/^\d{4}-\d{2}-\d{2}$/', $d['startDate'] ?? '') ? $d['startDate'] : gmdate('Y-m-d');
-            $ed = preg_match('/^\d{4}-\d{2}-\d{2}$/', $d['endDate'] ?? '') ? $d['endDate'] : $sd;
-            $s = mission_t2mec($d['startTime'] ?? '12:00', 12);
-            $e = mission_t2mec($d['endTime'] ?? '14:00', 14);
-            $md = array(
-                'start' => array('date' => $sd, 'hour' => $s['hour'], 'minutes' => $s['minutes'], 'ampm' => $s['ampm']),
-                'end' => array('date' => $ed, 'hour' => $e['hour'], 'minutes' => $e['minutes'], 'ampm' => $e['ampm']),
-                'allday' => 0,
-                'hide_end_time' => 0,
-            );
-            update_post_meta($eid, 'mec_start_date', $sd);
-            update_post_meta($eid, 'mec_end_date', $ed);
-            update_post_meta($eid, 'mec_date', $md);
-            update_post_meta($eid, 'mec_start_time_hour', $s['hour']);
-            update_post_meta($eid, 'mec_start_time_minutes', $s['minutes']);
-            update_post_meta($eid, 'mec_start_time_ampm', $s['ampm']);
-            update_post_meta($eid, 'mec_start_day_seconds', $s['seconds']);
-            update_post_meta($eid, 'mec_end_time_hour', $e['hour']);
-            update_post_meta($eid, 'mec_end_time_minutes', $e['minutes']);
-            update_post_meta($eid, 'mec_end_time_ampm', $e['ampm']);
-            update_post_meta($eid, 'mec_end_day_seconds', $e['seconds']);
-            update_post_meta($eid, 'mec_repeat_status', 0);
-            update_post_meta($eid, 'mec_public', 1);
-            global $wpdb;
-            $t1 = $wpdb->prefix . 'mec_events';
-            $t2 = $wpdb->prefix . 'mec_dates';
-            if ($wpdb->get_var("SHOW TABLES LIKE '{$t1}'") === $t1) {
-                $wpdb->replace($t1, array(
-                    'post_id' => $eid,
-                    'start' => $sd,
-                    'repeat' => '',
-                    'time_start' => $s['seconds'],
-                    'time_end' => $e['seconds'],
-                    'end' => $ed,
-                ));
+            $uargs = array('ID' => $event_id);
+            $apply_optional_fields($uargs);
+            $eid = count($uargs) > 1 ? wp_update_post($uargs, true) : $event_id;
+            if (is_wp_error($eid)) {
+                return new WP_REST_Response(array('error' => $eid->get_error_message()), 500);
             }
-            if ($wpdb->get_var("SHOW TABLES LIKE '{$t2}'") === $t2) {
-                $wpdb->delete($t2, array('post_id' => $eid));
-                $wpdb->insert($t2, array(
-                    'post_id' => $eid,
-                    'dstart' => $sd,
-                    'dend' => $ed,
-                    'tstart' => strtotime($sd . ' 12:00:00'),
-                    'tend' => strtotime($ed . ' 14:00:00'),
-                    'public' => 1,
-                ));
+            if ($mid > 0) {
+                set_post_thumbnail($event_id, $mid);
+            }
+            $has_schedule_update = array_key_exists('startDate', $d)
+                || array_key_exists('endDate', $d)
+                || array_key_exists('startTime', $d)
+                || array_key_exists('endTime', $d);
+            $sd = preg_match('/^\d{4}-\d{2}-\d{2}$/', $d['startDate'] ?? '')
+                ? $d['startDate']
+                : ((string) get_post_meta($event_id, 'mec_start_date', true) ?: gmdate('Y-m-d'));
+            if ($has_schedule_update) {
+                $ed = preg_match('/^\d{4}-\d{2}-\d{2}$/', $d['endDate'] ?? '')
+                    ? $d['endDate']
+                    : ((string) get_post_meta($event_id, 'mec_end_date', true) ?: $sd);
+                $st_time = $d['startTime'] ?? mission_existing_mec_time($event_id, 'start', 12);
+                $en_time = $d['endTime'] ?? mission_existing_mec_time($event_id, 'end', 14);
+                mission_sync_mec_schedule($event_id, $sd, $ed, $st_time, $en_time);
             }
             $res['event'] = array(
-                'id' => $eid,
-                'status' => get_post_status($eid),
-                'startDate' => $sd,
-                'editUrl' => admin_url("post.php?post={$eid}&action=edit"),
+                'id' => $event_id,
+                'updated' => true,
+                'status' => get_post_status($event_id),
+                'startDate' => (string) get_post_meta($event_id, 'mec_start_date', true) ?: $sd,
+                'link' => get_permalink($event_id),
+                'editUrl' => admin_url("post.php?post={$event_id}&action=edit"),
             );
+        } else {
+            $cargs = array(
+                'post_type' => 'mec-events',
+                'post_title' => $title,
+                'post_content' => wp_kses_post($d['content'] ?? ''),
+                'post_excerpt' => sanitize_textarea_field($d['excerpt'] ?? ''),
+                'post_status' => $st,
+                'post_author' => 2,
+            );
+            $apply_optional_fields($cargs);
+            $eid = wp_insert_post($cargs, true);
+            if (!is_wp_error($eid)) {
+                if ($mid > 0) {
+                    set_post_thumbnail($eid, $mid);
+                }
+                $sd = preg_match('/^\d{4}-\d{2}-\d{2}$/', $d['startDate'] ?? '') ? $d['startDate'] : gmdate('Y-m-d');
+                $ed = preg_match('/^\d{4}-\d{2}-\d{2}$/', $d['endDate'] ?? '') ? $d['endDate'] : $sd;
+                mission_sync_mec_schedule($eid, $sd, $ed, $d['startTime'] ?? '12:00', $d['endTime'] ?? '14:00');
+                $res['event'] = array(
+                    'id' => $eid,
+                    'updated' => false,
+                    'status' => get_post_status($eid),
+                    'startDate' => $sd,
+                    'link' => get_permalink($eid),
+                    'editUrl' => admin_url("post.php?post={$eid}&action=edit"),
+                );
+            }
         }
     }
+
     if (function_exists('w3tc_flush_all')) {
         w3tc_flush_all();
+        $res['cacheFlushed'] = true;
     }
     return new WP_REST_Response($res, 200);
 }

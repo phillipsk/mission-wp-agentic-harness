@@ -85,7 +85,12 @@ flowchart LR
    - Update `context/event-taxonomy-and-rules.md`, `context/ministry-knowledge-base.json`, and `context/ADRs/` for your organization's calendar policies and privacy rules.
 4. **Point your AI agent at the harness:**
    - Open the repo in **Antigravity**, **Codex**, or **Claude Code**—the agent reads `AGENTS.md` / `CLAUDE.md` automatically.
-5. **Run the hygiene check before every commit:**
+5. **Run the responsive UI QA gate after UI/header changes:**
+   ```bash
+   npm --prefix scripts/responsive-qa run audit
+   ```
+   Checks 18 routes across 4 viewports (72 checks) plus live-vs-local CSS/JS parity. Runs automatically via [`.github/workflows/responsive-ui-audit.yml`](./.github/workflows/responsive-ui-audit.yml) on `wordpress-ui/**` and `scripts/responsive-qa/**` updates, manual dispatch, and weekly Monday cron (`0 13 * * 1`).
+6. **Run the hygiene check before every commit:**
    ```bash
    python3 scripts/verify_public_hygiene.py
    ```
@@ -101,15 +106,18 @@ mission-wp-agentic-harness/
 ├── README.md                                        # Architecture, case study & quickstart
 ├── harness.config.example.json                      # Safe template for gitignored harness.local.json
 ├── .gitignore                                       # Blocks harness.local.json, .env*, private reports & __pycache__
+├── .github/workflows/
+│   └── responsive-ui-audit.yml                      # CI audit on UI/QA changes, manual dispatch & weekly Monday cron
 ├── wordpress-plugin/
 │   └── mission-church-cloud-sync.php                # Secret-free PHP HMAC REST bridge (/wp-json/mission/v1/publish & /backup)
 ├── wordpress-ui/
 │   ├── mission-elementor-ui-overhaul.html           # Sitewide Elementor Custom Code CSS + JS overhaul engine
-│   └── revisions/                                   # Versioned pre-change snapshots (v1–v5)
+│   └── revisions/                                   # Versioned pre-change snapshots (v1–v6)
 ├── cloud-orchestrator/
 │   ├── wordpress-publisher.js                       # Calendar/flyer Gemini triage, privacy redaction & WP bridge client
 │   └── sync-pipeline.js                             # Gmail Watch, BAND ingest, approval emailer & recurring-event filter
 ├── scripts/
+│   ├── responsive-qa/                               # Playwright 18-route × 4-viewport audit & live/local parity check
 │   ├── wp-media-upload.py                           # Zero-prompt HMAC media uploader (Secret Manager + harness.local.json)
 │   ├── sync-harness-config.sh                       # Sync gitignored harness.local.json & private reports with GCS
 │   └── verify_public_hygiene.py                     # Automated scanner blocking PII, local paths & secrets in tracked files

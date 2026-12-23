@@ -12,3 +12,4 @@ node_modules/
 tmp/
 reports/mission-church-living-dashboard.html
 reports/deactivated-plugins-and-drafts-report.html
+reports/responsive-ui-audit/

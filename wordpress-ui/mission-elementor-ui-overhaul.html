@@ -199,6 +199,7 @@
   header.elementor-top-section .elementor-widget-nav-menu > .elementor-widget-container {
     display: flex !important;
     flex-direction: row !important;
+    flex-wrap: nowrap !important;
     align-items: center !important;
     justify-content: space-between !important;
     gap: 16px;
@@ -206,7 +207,90 @@
     max-width: 1280px !important;
     margin: 0 auto !important;
     padding: 10px 20px !important;
+    box-sizing: border-box !important;
     position: static !important;
+  }
+
+  @media (max-width: 480px) {
+    .elementor-widget-nav-menu.elementor-global-2833 > .elementor-widget-container,
+    header.elementor-top-section .elementor-widget-nav-menu > .elementor-widget-container {
+      padding: 10px 14px !important;
+      gap: 10px !important;
+    }
+  }
+
+  /* Multi-column Elementor header parity (Single Post #1483 mobile/desktop & Search #1563) */
+  .elementor-1483 .elementor-element.elementor-element-250ed49c,
+  .elementor-1483 .elementor-element.elementor-element-14ac3f0,
+  .elementor-1563 .elementor-element.elementor-element-6736467,
+  header.elementor-top-section:has(.elementor-widget-nav-menu) {
+    padding: 0 !important;
+    margin: 0 !important;
+    background: linear-gradient(180deg, #5d1118 0%, #480c12 100%) !important;
+    background-color: #480c12 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    animation: none !important;
+    z-index: 120 !important;
+  }
+
+  .elementor-1483 .elementor-element.elementor-element-250ed49c > .elementor-container,
+  .elementor-1483 .elementor-element.elementor-element-14ac3f0 > .elementor-container,
+  .elementor-1563 .elementor-element.elementor-element-6736467 > .elementor-container {
+    max-width: 100% !important;
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .elementor-1483 .elementor-element.elementor-element-393286bd,
+  .elementor-1483 .elementor-element.elementor-element-f0281dd,
+  .elementor-1563 .elementor-element.elementor-element-6d0d767b,
+  .elementor-1563 .elementor-element.elementor-element-4f58ee1d,
+  header.elementor-top-section:has(.elementor-widget-nav-menu) > .elementor-container > .elementor-column:not(:has(.elementor-widget-nav-menu)) {
+    display: none !important;
+  }
+
+  .elementor-1483 .elementor-element.elementor-element-72425577,
+  .elementor-1483 .elementor-element.elementor-element-8886b91,
+  .elementor-1563 .elementor-element.elementor-element-332be214,
+  header.elementor-top-section:has(.elementor-widget-nav-menu) > .elementor-container > .elementor-column:has(.elementor-widget-nav-menu) {
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: 1 1 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .elementor-1483 .elementor-element.elementor-element-72425577 > .elementor-widget-wrap,
+  .elementor-1483 .elementor-element.elementor-element-8886b91 > .elementor-widget-wrap,
+  .elementor-1563 .elementor-element.elementor-element-332be214 > .elementor-widget-wrap {
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  /* Eliminate mobile horizontal overflow on Single Post #1483 post-info (-25px negative margins) and Search #1563 results section */
+  .elementor-1483 .elementor-element.elementor-element-1377c423 .elementor-icon-list-items.elementor-inline-items {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    justify-content: center;
+    gap: 12px 20px;
+  }
+
+  .elementor-1483 .elementor-element.elementor-element-1377c423 .elementor-icon-list-items.elementor-inline-items .elementor-icon-list-item {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+
+  @media (max-width: 1024px) {
+    .elementor-1563 .elementor-element.elementor-element-c445167 {
+      padding: 36px 20px !important;
+      margin-top: 24px !important;
+      margin-bottom: 36px !important;
+    }
   }
 
   /* Brand Identity inside Top App Bar */
@@ -510,6 +594,11 @@
   }
 
   @media (max-width: 1024px) {
+    .mc-injected-topbar-inner {
+      flex-wrap: nowrap;
+      padding: 10px 16px;
+    }
+
     button.mc-injected-toggle {
       display: inline-flex !important;
     }
@@ -2050,6 +2139,16 @@
     function ensureTopNavAndSlider() {
       injectNavBrand();
 
+      document
+        .querySelectorAll(
+          "header.elementor-top-section.elementor-invisible, header.elementor-element-250ed49c, header.elementor-element-14ac3f0, header.elementor-element-6736467"
+        )
+        .forEach(function (hdr) {
+          hdr.classList.remove("elementor-invisible", "animated", "animated-slow", "fadeIn");
+          hdr.style.opacity = "1";
+          hdr.style.visibility = "visible";
+        });
+
       var p = normPath(window.location.pathname);
       if (p === "/") return;
 
@@ -2059,7 +2158,9 @@
         : null;
 
       // Ensure orphan pages (/abundant-life-groups/, /privacy-policy-2/) get matching header nav
-      var existingNav = topWrap ? topWrap.querySelector(".elementor-widget-nav-menu") : null;
+      var existingNav =
+        (topHeader ? topHeader.querySelector(".elementor-widget-nav-menu") : null) ||
+        document.querySelector(".elementor-widget-nav-menu");
       var injectedBar = null;
       if (!existingNav && document.body) {
         injectedBar = document.querySelector(".mc-injected-topbar");
@@ -2103,7 +2204,7 @@
             });
           }
         }
-      } else if (existingNav && topWrap) {
+      } else if (existingNav && topWrap && existingNav.parentNode === topWrap) {
         topWrap.insertBefore(existingNav, topWrap.firstChild);
       }
 

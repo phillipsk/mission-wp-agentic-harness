@@ -64,7 +64,10 @@ Instead of fine-tuning a model or relying on ad-hoc chat prompts, agents load fi
      --item "/path/to/flyer.jpg|event-flyer.jpg|Event Title"
    ```
    *(Reads `wpPublishEndpoint`, `approvalSecretName`, and `gcpProjectId` from `harness.local.json` or env vars.)*
-4. **WordPress / Elementor / MEC Updates:** Apply sitewide CSS/JS parity via `wordpress-ui/mission-elementor-ui-overhaul.html`, verify MEC repeating rules & exceptions, purge caches, and inspect live desktop + mobile rendering.
+4. **WordPress / Elementor / MEC Updates:** Apply sitewide CSS/JS parity via `wordpress-ui/mission-elementor-ui-overhaul.html`, verify MEC repeating rules & exceptions, purge caches, and run the automated 18-page responsive QA suite across mobile (`390x844`), tablet (`768x1024`, `1024x768`), and desktop (`1440x900`):
+   ```bash
+   npm --prefix scripts/responsive-qa run audit
+   ```
 5. **Verify Before Commit:**
    ```bash
    python3 scripts/verify_public_hygiene.py

@@ -22,16 +22,20 @@ This file provides a fast operational entry point for Claude Code and other AI c
 # 2. Verify no PII, local paths, or private IDs are staged/tracked
 python3 scripts/verify_public_hygiene.py
 
-# 2. Syntax-check orchestrator & Python tools
+# 3. Syntax-check orchestrator & Python tools
 node --check cloud-orchestrator/sync-pipeline.js cloud-orchestrator/wordpress-publisher.js
 python3 -m py_compile scripts/wp-media-upload.py scripts/verify_public_hygiene.py
 
-# 3. Upload visually approved flyers via HMAC REST bridge (uses harness.local.json + Secret Manager)
+# 4. Run 18-page responsive UI & header QA gate (also runs in CI via .github/workflows/responsive-ui-audit.yml)
+npm --prefix scripts/responsive-qa run audit
+
+# 5. Upload visually approved flyers via HMAC REST bridge (uses harness.local.json + Secret Manager)
 python3 scripts/wp-media-upload.py --item "/path/to/flyer.jpg|flyer-slug.jpg|Flyer Alt Text"
 ```
 
 ## Non-Negotiable Rules
 1. Never publish or upload net-new/AI-edited graphics without visual approval first (`ADR-004`).
 2. Never attach candid photos of people/children to Calendar Events or Posts—flyers/stock graphics only, matching across Event & Post (`ADR-005`).
-3. Never commit `harness.local.json`, `.env*`, `reports/mission-church-living-dashboard.html`, `reports/deactivated-plugins-and-drafts-report.html`, or `__pycache__/`.
+3. Never commit `harness.local.json`, `.env*`, `reports/mission-church-living-dashboard.html`, `reports/deactivated-plugins-and-drafts-report.html`, `reports/responsive-ui-audit/`, or `__pycache__/`.
 4. Always pass `python3 scripts/verify_public_hygiene.py` before committing.
+5. After `wordpress-ui/` or Elementor layout/header changes, run `npm --prefix scripts/responsive-qa run audit` (72 checks + live/local parity; automated in `.github/workflows/responsive-ui-audit.yml`).

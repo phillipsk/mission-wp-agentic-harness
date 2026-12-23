@@ -1,0 +1,13 @@
+{
+  "name": "mission-responsive-qa",
+  "private": true,
+  "type": "module",
+  "description": "Automated Playwright responsive UI, header integrity, drawer, sticky scroll, and CSS/JS parity checks across mobile, tablet, and desktop viewports.",
+  "scripts": {
+    "audit": "node verify-responsive-ui.mjs",
+    "audit:strict": "node verify-responsive-ui.mjs --strict"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.50.0"
+  }
+}

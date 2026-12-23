@@ -1,0 +1,51 @@
+name: Responsive UI Audit
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: "Target site URL to audit"
+        required: false
+        default: "https://missionchurchcooljc.com"
+  push:
+    paths:
+      - "wordpress-ui/**"
+      - "scripts/responsive-qa/**"
+      - ".github/workflows/responsive-ui-audit.yml"
+  pull_request:
+    paths:
+      - "wordpress-ui/**"
+      - "scripts/responsive-qa/**"
+  schedule:
+    - cron: "0 13 * * 1"
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install responsive QA dependencies
+        run: |
+          npm --prefix scripts/responsive-qa install --no-audit --no-fund
+          npx --prefix scripts/responsive-qa playwright-core install chromium --with-deps
+
+      - name: Run 18-page responsive UI & header audit
+        env:
+          QA_BASE_URL: ${{ github.event.inputs.base_url || 'https://missionchurchcooljc.com' }}
+        run: npm --prefix scripts/responsive-qa run audit
+
+      - name: Upload audit report & screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: responsive-ui-audit-report
+          path: reports/responsive-ui-audit/
+          retention-days: 14
