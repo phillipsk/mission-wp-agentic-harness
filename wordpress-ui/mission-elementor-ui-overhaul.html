@@ -220,10 +220,10 @@
   }
 
   /* Multi-column Elementor header parity (Single Post #1483 mobile/desktop & Search #1563) */
-  .elementor-1483 .elementor-element.elementor-element-250ed49c,
-  .elementor-1483 .elementor-element.elementor-element-14ac3f0,
-  .elementor-1563 .elementor-element.elementor-element-6736467,
-  header.elementor-top-section:has(.elementor-widget-nav-menu) {
+  .elementor-1483 .elementor-element.elementor-element-250ed49c:not(.elementor-sticky__spacer),
+  .elementor-1483 .elementor-element.elementor-element-14ac3f0:not(.elementor-sticky__spacer),
+  .elementor-1563 .elementor-element.elementor-element-6736467:not(.elementor-sticky__spacer),
+  header.elementor-top-section:has(.elementor-widget-nav-menu):not(.elementor-sticky__spacer) {
     padding: 0 !important;
     margin: 0 !important;
     background: linear-gradient(180deg, #5d1118 0%, #480c12 100%) !important;
@@ -232,6 +232,16 @@
     visibility: visible !important;
     animation: none !important;
     z-index: 120 !important;
+  }
+
+  /* Keep Elementor's inert sticky layout spacer invisible and click-through so it never intercepts taps on the active sticky header */
+  header.elementor-top-section.elementor-sticky__spacer {
+    padding: 0 !important;
+    margin: 0 !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    z-index: 0 !important;
   }
 
   .elementor-1483 .elementor-element.elementor-element-250ed49c > .elementor-container,
@@ -2144,6 +2154,7 @@
           "header.elementor-top-section.elementor-invisible, header.elementor-element-250ed49c, header.elementor-element-14ac3f0, header.elementor-element-6736467"
         )
         .forEach(function (hdr) {
+          if (hdr.classList.contains("elementor-sticky__spacer")) return;
           hdr.classList.remove("elementor-invisible", "animated", "animated-slow", "fadeIn");
           hdr.style.opacity = "1";
           hdr.style.visibility = "visible";

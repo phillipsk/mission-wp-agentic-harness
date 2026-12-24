@@ -98,6 +98,9 @@ export function sanitizePublicCopy(text, { preserveSpeakers = [] } = {}) {
 
   const preserveSet = new Set(preserveSpeakers.map((s) => String(s).trim().toLowerCase()).filter(Boolean));
 
+  // Normalize clergy middle initial spelling (Bishop Malcolm D. Mitchell, never O.)
+  out = out.replace(/\bBishop\s+Malcolm\s+O\.?\s+Mitchell\b/gi, "Bishop Malcolm D. Mitchell");
+
   // Redact personal email addresses other than official public contact email
   out = out.replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, (email) =>
     email.toLowerCase() === PUBLIC_CONTACT_EMAIL.toLowerCase() ? email : PUBLIC_CONTACT_EMAIL
@@ -226,8 +229,11 @@ export async function prepareDualEventImages({
   const safeId = String(draftId || crypto.randomUUID().slice(0, 8)).replace(/[^a-zA-Z0-9_-]/g, "");
   ensureGeneratedDir();
 
-  // Attempt Gemini native image generation / blended re-styling first
-  if (apiKey) {
+  const aiImageGenEnabled =
+    String(process.env.ENABLE_GEMINI_IMAGE_GEN || "").trim().toLowerCase() === "true";
+
+  // Attempt Gemini native image generation / blended re-styling only when explicitly enabled
+  if (apiKey && aiImageGenEnabled) {
     const prompt = originalImageBase64
       ? `Create a clean, modern, bright white-and-burgundy church event graphic inspired by the attached church flyer. Feature crisp visual atmosphere for "${title}" (${dateDisplay}) at Mission Church in Somerville, MA. Use editorial white space, burgundy (#7E151C), and warm gold (#D4AF37) accents. Do NOT include messy tiny paragraphs or unrelated names.`
       : `Create a clean, bright, editorial white-and-burgundy church event graphic for "${title}" (${dateDisplay}) at Mission Church of Our Lord Jesus Christ, Somerville MA. Subtle cross, warm light, burgundy (#7E151C) and gold (#D4AF37) accents, high clarity, welcoming atmosphere.`;
@@ -331,8 +337,9 @@ RULES:
    - "special_event" ("isRecurring": false): Dated net-new event or special gathering (1st Sunday Communion, 5th Sunday Fellowship, Shepherd's Kitchen, guest speakers like Elder Joseph C. Black Jr., Youth Service, Candlelight Service, Watch Night, conferences, concerts) -> creates BOTH a WordPress Post and M.E. Calendar Event.
    - "announcement_post" ("isRecurring": false): General non-event church update (Building Fund pledge, BAND App invite, pastoral letter, ministry news without a dated calendar slot) -> creates ONLY a WordPress Post (no M.E. Calendar Event).
    - Always omit private internal-only meetings (Staff/Trustees/Deacon meetings) unless explicitly emphasized for the congregation. If "isMonthlyCalendar" is false and it is not routine recurring weekly clutter, include at least 1 item in "netNewEvents".
-3. PRIVACY & SPEAKER RULE: In "publicSummary" and "title", STRIP regular church participant / lay member names (e.g., Sister X, Brother Y organizing snacks/logistics) while KEEPING clergy members and billed speakers (Bishop, Pastor, Apostle, Elder, First Lady, Evangelist, Minister, featured guest speakers).
-4. Return ONLY valid JSON (no markdown fences):
+3. PRIVACY & SPEAKER RULE: In "publicSummary" and "title", STRIP regular church participant / lay member names (e.g., Sister X, Brother Y organizing snacks/logistics) while KEEPING clergy members and billed speakers (Bishop, Pastor, Apostle, Elder, First Lady, Evangelist, Minister, featured guest speakers). Always spell the Pastor's name "Bishop Malcolm D. Mitchell" (middle initial D., NEVER O.) and Founder "Apostle Henry A. Moultrie, II".
+4. DATE RECONCILIATION RULE: Resolve relative phrases like "tonight", "today", or "this Sunday" using the email "Date:" header. If an attached flyer image prints a date/time that conflicts with the email Subject (e.g., a copy-pasted old month), prefer the date printed on the attached flyer image and note any conflict.
+5. Return ONLY valid JSON (no markdown fences):
 {
   "isMonthlyCalendar": boolean,
   "monthLabel": "e.g. December 2026 or empty",

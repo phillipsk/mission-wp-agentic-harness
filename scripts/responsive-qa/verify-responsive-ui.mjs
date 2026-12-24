@@ -525,7 +525,7 @@ async function main() {
             const toggleLoc = (await stickyToggle.count()) > 0
               ? stickyToggle.first()
               : page.locator(".elementor-menu-toggle:visible, .mc-injected-toggle:visible").last();
-            await toggleLoc.click({ force: true });
+            await toggleLoc.click();
             await page.waitForTimeout(480);
             const drawerRes = await page.evaluate(() => {
               const vw = window.innerWidth;
