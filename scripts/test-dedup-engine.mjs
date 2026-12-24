@@ -161,5 +161,32 @@ assert.match(syncPipelineSrc, /checkPreAiDuplicate/, "Scenario 8c: Stage 1c pre-
 assert.match(syncPipelineSrc, /checkPostAiDuplicate/, "Scenario 8d: Stage 2 semantic master registry gate wired");
 assert.match(syncPipelineSrc, /trustee\\s\+board/i, "Scenario 8e: Trustee Board rule present");
 assert.match(syncPipelineSrc, /staff\\s\+meeting/i, "Scenario 8f: Staff Meeting rule present");
+assert.match(syncPipelineSrc, /export function extractAllFlyerUrlsFromHtml/, "Scenario 9: Multi-flyer extractor exported");
+assert.match(syncPipelineSrc, /export function parseBandIcsEvents/, "Scenario 10: BAND ICS parser exported");
+assert.match(syncPipelineSrc, /application\/pdf/, "Scenario 11: PDF attachment parsing wired");
+assert.match(syncPipelineSrc, /ensureGmailWatchFresh|needsRenew/, "Scenario 12: Gmail Watch auto-renewal wired");
 
-console.log("OK: All 8 dedup-engine & pre-AI gating scenarios passed!");
+// 13. Different flyer images with shared Constant Contact boilerplate MUST NOT collide
+const bakeSaleCheck = checkPreAiDuplicate(registry, {
+  subject: "Christmas Bake Sale Today",
+  plain: "Mission Church of Christ | 130 Highland Avenue | Somerville, MA 02143 US",
+  remoteImageUrl: "https://files.constantcontact.com/files/2026/12/christmas-bake-sale.png",
+  nowMs: NOW,
+});
+assert.equal(bakeSaleCheck.isDuplicate, false, "Scenario 13a: CC address boilerplate must not collide");
+const longBoilerplate = "Come join our loving congregation in Somerville for a wonderful time of fellowship, worship, and encouragement in the Word of God together.";
+const diffFlyerSameBody = checkPreAiDuplicate([{
+  id: "reg-long-1",
+  flyerKey: "cc-flyer:/files/2026/12/event-a.png",
+  bodyHash: checkPreAiDuplicate([], { plain: longBoilerplate }).fingerprints.bodyHash,
+  subjectKey: "subj:event alpha",
+  lastDistributedAt: "2026-12-22T12:00:00Z",
+}], {
+  subject: "Event Beta Invitation",
+  plain: longBoilerplate,
+  remoteImageUrl: "https://files.constantcontact.com/files/2026/12/event-b.png",
+  nowMs: NOW,
+});
+assert.equal(diffFlyerSameBody.isDuplicate, false, "Scenario 13b: Distinct flyerKey must override identical bodyHash");
+
+console.log("OK: All 14 dedup-engine, multi-flyer, PDF, ICS, watch-renewal & boilerplate checks passed!");

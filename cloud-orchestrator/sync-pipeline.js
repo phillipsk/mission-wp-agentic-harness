@@ -51,6 +51,10 @@ const DEFAULT_BAND_SHARE_URL =
   process.env.BAND_SHARE_URL || HARNESS_CFG.bandShareUrl || "https://www.band.us/n/EXAMPLE";
 const DEFAULT_CC_DOMAIN =
   process.env.CHURCH_CC_DOMAIN || HARNESS_CFG.constantContactDomain || "ccsend.com";
+const DEFAULT_GMAIL_WATCH_TOPIC =
+  process.env.GMAIL_WATCH_TOPIC ||
+  HARNESS_CFG.gmailWatchTopic ||
+  "projects/YOUR_GCP_PROJECT_ID/topics/wp-harness-gmail-watch";
 const DEFAULT_GMAIL_QUERY =
   process.env.GMAIL_SYNC_QUERY ||
   HARNESS_CFG.gmailSyncQuery ||
@@ -217,6 +221,8 @@ async function extractStructuredPostWithGemini({
   textContext,
   imageBase64 = "",
   imageMimeType = "image/jpeg",
+  images = [],
+  pdfBase64 = "",
   fallback,
 }) {
   if (!apiKey) return fallback;
@@ -248,8 +254,16 @@ SOURCE CONTEXT:
 ${String(textContext).slice(0, 3500)}`;
 
   const parts = [{ text: prompt }];
-  if (imageBase64) {
+  const extraImages = Array.isArray(images) ? images.filter((img) => img?.base64) : [];
+  if (extraImages.length) {
+    for (const img of extraImages.slice(0, 3)) {
+      parts.push({ inlineData: { mimeType: img.mimeType || "image/jpeg", data: img.base64 } });
+    }
+  } else if (imageBase64) {
     parts.push({ inlineData: { mimeType: imageMimeType, data: imageBase64 } });
+  }
+  if (pdfBase64) {
+    parts.push({ inlineData: { mimeType: "application/pdf", data: pdfBase64 } });
   }
 
   const models = [process.env.GEMINI_MODEL || "gemini-2.5-flash", "gemini-2.0-flash"];
@@ -362,9 +376,11 @@ function flattenGmailParts(payload, acc = []) {
   return acc;
 }
 
-function extractBestImageUrlFromHtml(html) {
-  if (!html) return "";
-  const matches = [...html.matchAll(/<img[^>]+src=["']([^"']+)["']/gi)].map((m) => m[1]);
+export function extractAllFlyerUrlsFromHtml(html, { max = 4 } = {}) {
+  if (!html) return [];
+  const matches = [...String(html).matchAll(/<img[^>]+src=["']([^"']+)["']/gi)].map((m) =>
+    String(m[1] || "").trim()
+  );
   const isIgnored = (url) => {
     const lower = url.toLowerCase();
     return (
@@ -379,21 +395,29 @@ function extractBestImageUrlFromHtml(html) {
       lower.includes("imgssl.constantcontact.com/letters/images") ||
       lower.endsWith(".gif") ||
       lower.includes("referral") ||
-      lower.includes("footer")
+      lower.includes("footer") ||
+      lower.includes("pixel")
     );
   };
-  // Pass 1: Prefer Constant Contact hosted flyer assets first
+  const seen = new Set();
+  const preferred = [];
+  const fallback = [];
   for (const url of matches) {
-    if (url.startsWith("https://files.constantcontact.com/") && !isIgnored(url)) {
-      return url;
+    if (!url.startsWith("https://") || isIgnored(url)) continue;
+    const key = url.split("?")[0].split("#")[0].toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    if (/files\.constantcontact\.com/i.test(url)) {
+      preferred.push(url);
+    } else {
+      fallback.push(url);
     }
   }
-  // Pass 2: Fallback to any other non-tracking HTTPS image
-  for (const url of matches) {
-    if (isIgnored(url)) continue;
-    if (url.startsWith("https://")) return url;
-  }
-  return "";
+  return [...preferred, ...fallback].slice(0, max);
+}
+
+function extractBestImageUrlFromHtml(html) {
+  return extractAllFlyerUrlsFromHtml(html, { max: 1 })[0] || "";
 }
 
 async function fetchRemoteImageAsBase64(imageUrl) {
@@ -544,12 +568,12 @@ export async function runBandSync(publicDir) {
     curatedPhotosCount: manifestPhotos.length,
     albums,
     manifestPhotos,
-    note: "Using synced BAND App album manifest (23 curated photos). Set BAND_ACCESS_TOKEN to pull live BAND posts directly.",
+    note: `Using synced BAND App album manifest (${manifestPhotos.length} curated photos). Set BAND_ICS_URL or BAND_ACCESS_TOKEN to pull live BAND events/posts directly.`,
   };
 }
 
 export async function registerGmailWatch({
-  topicName = process.env.GMAIL_WATCH_TOPIC || HARNESS_CFG.gmailWatchTopic || "projects/YOUR_GCP_PROJECT_ID/topics/wp-harness-gmail-watch",
+  topicName = DEFAULT_GMAIL_WATCH_TOPIC,
 } = {}) {
   const token = await fetchGmailTokenIfConfigured();
   if (!token) {
@@ -736,16 +760,52 @@ export async function watchAndPrepareDrafts({
   const emailResults = [];
   const skippedThisRun = [];
 
-  // 1. Check recent Mission Church emails in Gmail
+  // 0. Self-heal Gmail Pub/Sub watch when missing, wrong topic, or within 48h of 7-day expiry
+  if (token) {
+    if (!store.syncState.gmail || typeof store.syncState.gmail !== "object") {
+      store.syncState.gmail = {};
+    }
+    const w = store.syncState.gmail.watch || {};
+    const expMs = Number(w.expiration || 0);
+    const lastAttemptMs = Date.parse(w.lastAttemptAt || "") || 0;
+    const needsRenew =
+      !w.ok ||
+      w.topicName !== DEFAULT_GMAIL_WATCH_TOPIC ||
+      !expMs ||
+      Date.now() > expMs - 48 * 3600_000;
+    const retryAllowed = Date.now() - lastAttemptMs > 6 * 3600_000;
+    if (needsRenew && retryAllowed) {
+      const watchRes = await registerGmailWatch({ topicName: DEFAULT_GMAIL_WATCH_TOPIC }).catch(
+        (err) => ({ ok: false, status: "watch-error", error: String(err?.message || err) })
+      );
+      store.syncState.gmail.watch = {
+        ...watchRes,
+        lastAttemptAt: new Date().toISOString(),
+      };
+    }
+  }
+
+  // 1. Check recent Mission Church emails in Gmail (paginate up to 2 pages / 20 messages)
   if (token) {
     const query = encodeURIComponent(DEFAULT_GMAIL_QUERY);
-    const listRes = await fetch(
-      `https://gmail.googleapis.com/gmail/v1/users/me/messages?q=${query}&maxResults=6`,
-      { headers: { Authorization: `Bearer ${token}` } }
-    );
-    if (listRes.ok) {
+    const allRefs = [];
+    let pageToken = "";
+    for (let page = 0; page < 2; page++) {
+      const pageParam = pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : "";
+      const listRes = await fetch(
+        `https://gmail.googleapis.com/gmail/v1/users/me/messages?q=${query}&maxResults=10${pageParam}`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      if (!listRes.ok) break;
       const listData = await listRes.json();
-      for (const ref of (listData.messages || []).slice(0, 3)) {
+      allRefs.push(...(listData.messages || []));
+      if (!listData.nextPageToken) break;
+      pageToken = listData.nextPageToken;
+    }
+    let handledCount = 0;
+    if (allRefs.length) {
+      for (const ref of allRefs) {
+        if (handledCount >= 6) break;
         const sourceId = `gmail:${ref.id}`;
         if (processed.has(sourceId)) continue;
         const claimed = await claimSourceId(sourceId);
@@ -753,6 +813,7 @@ export async function watchAndPrepareDrafts({
           processed.add(sourceId);
           continue;
         }
+        handledCount += 1;
         store.processedSourceIds.push(sourceId);
         processed.add(sourceId);
 
@@ -805,7 +866,8 @@ export async function watchAndPrepareDrafts({
           continue;
         }
 
-        const remoteImageUrl = extractBestImageUrlFromHtml(html);
+        const flyerUrls = extractAllFlyerUrlsFromHtml(html, { max: 4 });
+        const remoteImageUrl = flyerUrls[0] || "";
         const emailBurstKey = normalizeEmailBurstKey(subject, remoteImageUrl);
         if (emailBurstKey && seenEmailBursts.has(emailBurstKey)) {
           recordDuplicateHit(store.dispatchRegistry, dedupStats, {
@@ -817,7 +879,14 @@ export async function watchAndPrepareDrafts({
           skippedThisRun.push({ sourceId, subject, stage: "pre_ai", reason: "duplicate-burst-pre-ai" });
           continue;
         }
-        const remoteImageData = await fetchRemoteImageAsBase64(remoteImageUrl);
+
+        // Download up to 3 flyers from multi-flyer Constant Contact newsletters
+        const downloadedImages = [];
+        for (const u of flyerUrls.slice(0, 3)) {
+          const img = await fetchRemoteImageAsBase64(u);
+          if (img?.base64) downloadedImages.push({ ...img, url: u });
+        }
+        const remoteImageData = downloadedImages[0] || null;
 
         // Check Gmail image attachments if email embeds a flyer/monthly calendar as attachment
         let attachmentImg = null;
@@ -842,7 +911,36 @@ export async function watchAndPrepareDrafts({
           }
         }
 
+        // Check Gmail PDF attachments (monthly calendars, annual plans) up to 6 MB
+        let pdfAttachmentBase64 = "";
+        const pdfPart = parts.find(
+          (p) => p.mimeType === "application/pdf" && p.body?.attachmentId
+        );
+        if (pdfPart) {
+          try {
+            const attRes = await fetch(
+              `https://gmail.googleapis.com/gmail/v1/users/me/messages/${ref.id}/attachments/${pdfPart.body.attachmentId}`,
+              { headers: { Authorization: `Bearer ${token}` } }
+            );
+            if (attRes.ok) {
+              const attJson = await attRes.json();
+              const b64 = String(attJson.data || "").replace(/-/g, "+").replace(/_/g, "/");
+              const approxBytes = Math.floor((b64.length * 3) / 4);
+              if (b64 && approxBytes <= 6_000_000) {
+                pdfAttachmentBase64 = b64;
+              }
+            }
+          } catch {
+            // Ignore failed PDF attachment fetch
+          }
+        }
+
         const effectiveImageData = remoteImageData || attachmentImg;
+        const effectiveImages = downloadedImages.length
+          ? downloadedImages
+          : attachmentImg
+          ? [attachmentImg]
+          : [];
 
         // Stage 1c: Zero-token Pre-AI Master Registry duplicate check (flyer / body / subject fingerprint)
         const preAiCheck = checkPreAiDuplicate(store.dispatchRegistry, {
@@ -875,6 +973,8 @@ export async function watchAndPrepareDrafts({
           bodyText: `${plain || msg.snippet || ""}\nFrom: ${headers.from || ""}\nDate: ${headers.date || ""}`,
           imageBase64: effectiveImageData?.base64 || "",
           imageMimeType: effectiveImageData?.mimeType || "image/jpeg",
+          images: effectiveImages,
+          pdfBase64: pdfAttachmentBase64,
         });
 
         const parsedItemsRaw = calendarCheck.isMonthlyCalendar
@@ -887,6 +987,8 @@ export async function watchAndPrepareDrafts({
                 textContext: `Email Subject: ${subject}\nFrom: ${headers.from || ""}\nDate: ${headers.date || ""}\nBody:\n${plain || msg.snippet || ""}`,
                 imageBase64: effectiveImageData?.base64 || "",
                 imageMimeType: effectiveImageData?.mimeType || "image/jpeg",
+                images: effectiveImages,
+                pdfBase64: pdfAttachmentBase64,
                 fallback: {
                   title: sanitizePublicCopy(subject).slice(0, 70),
                   contentType: "announcement_post",
@@ -959,6 +1061,8 @@ export async function watchAndPrepareDrafts({
             dateDisplay: item.dateDisplay || headers.date || "Upcoming Event",
             location: item.location || "130 Highland Ave, Somerville, MA",
             badge: finalBadge,
+            category: item.category || "Upcoming Events",
+            summary: item.publicSummary || item.summary || "",
             originalImageUrl: origImgUrl,
             originalImageBase64: effectiveImageData?.base64 || "",
             originalImageMimeType: effectiveImageData?.mimeType || "image/jpeg",
@@ -1031,9 +1135,42 @@ export async function watchAndPrepareDrafts({
     }
   }
 
-  // 2. Sync latest BAND App posts (text + overall description + images + schedules)
+  // 2. Sync latest BAND App calendar/posts (ICS feed, Open API, or curated manifest)
   const bandRes = await runBandSync(publicDir);
-  if (bandRes.mode === "live-band-openapi" && Array.isArray(bandRes.items)) {
+  if (bandRes.mode === "live-band-ics-feed" && Array.isArray(bandRes.events)) {
+    const icsAsPosts = bandRes.events
+      .filter((ev) => {
+        if (!ev?.summary) return false;
+        const skip = shouldSkipEmailMessage({ subject: ev.summary, plain: ev.description || "" });
+        if (skip.skip) return false;
+        const routine = isRoutineRecurringPreAi({ subject: ev.summary, bodyText: ev.description || "" });
+        if (routine.skip) return false;
+        return true;
+      })
+      .slice(0, 8)
+      .map((ev) => ({
+        post_key: `ics-${ev.uid || ev.summary.slice(0, 24)}`,
+        title: ev.summary,
+        content: ev.description || "",
+        schedule: {
+          title: ev.summary,
+          start_at: ev.dtstart || "",
+          end_at: ev.dtend || "",
+          location: ev.location || "",
+          description: ev.description || "",
+        },
+      }));
+    if (icsAsPosts.length) {
+      const bandIcsIngest = await ingestExternalBandPosts({
+        posts: icsAsPosts,
+        store,
+        publicBaseUrl,
+        sendEmails,
+      });
+      newDrafts.push(...bandIcsIngest.newDrafts);
+      emailResults.push(...bandIcsIngest.emailResults);
+    }
+  } else if (bandRes.mode === "live-band-openapi" && Array.isArray(bandRes.items)) {
     const bandIngest = await ingestExternalBandPosts({
       posts: bandRes.items.slice(0, 5),
       store,

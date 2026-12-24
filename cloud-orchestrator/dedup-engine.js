@@ -92,6 +92,10 @@ export function normalizeBodyFingerprint(plain = "", html = "") {
   const cleaned = text
     // Remove unsubscribe / Constant Contact footer boilerplate
     .replace(/(?:unsubscribe|update\s+profile|constant\s+contact|sent\s+by|manage\s+your\s+preferences|view\s+as\s+a?\s*web\s*page|powered\s+by\s+constant\s+contact)[\s\S]*$/i, " ")
+    // Remove Mission Church Constant Contact masthead/address boilerplate so flyer-only emails don't collide
+    .replace(/mission\s+church\s+(?:of\s+(?:our\s+lord\s+jesus\s+)?christ)\s*\|\s*130\s+highland\s+ave(?:nue)?\s*\|\s*somerville\s*,?\s*ma\s*02143(?:\s+us)?/gi, " ")
+    .replace(/130\s+highland\s+ave(?:nue)?\s*,?\s*somerville\s*,?\s*ma\s*02143(?:\s+us)?/gi, " ")
+    .replace(/\(?\s*617\s*\)?[\s.-]*863[\s.-]*6614/g, " ")
     // Remove URLs and email addresses
     .replace(/https?:\/\/\S+/gi, " ")
     .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, " ")
@@ -106,7 +110,7 @@ export function normalizeBodyFingerprint(plain = "", html = "") {
     .replace(/\s+/g, " ")
     .trim();
 
-  if (cleaned.length < 25) return "";
+  if (cleaned.length < 60) return "";
   return `body:${sha256Prefix(cleaned, 24)}`;
 }
 
@@ -249,7 +253,13 @@ export function checkPreAiDuplicate(
     }
   }
   if (bodyHash) {
-    const match = active.find((e) => e.bodyHash && e.bodyHash === bodyHash);
+    // Do NOT collide two emails with DIFFERENT flyer images via generic template body text
+    const match = active.find(
+      (e) =>
+        e.bodyHash &&
+        e.bodyHash === bodyHash &&
+        !(flyerKey && e.flyerKey && e.flyerKey !== flyerKey)
+    );
     if (match) {
       return { isDuplicate: true, hasOverride: false, reason: "duplicate-body-pre-ai", matchedEntry: match, fingerprints };
     }

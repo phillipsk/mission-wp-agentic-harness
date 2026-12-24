@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { resolveGeminiApiKey } from "./gemini-concierge.js";
+import { findApprovedPlaceholderMatch } from "./media-lake.js";
 
 function loadHarnessConfig() {
   try {
@@ -212,7 +213,8 @@ function buildFallbackBrandedSvg({ title, dateDisplay, location, badge = "MISSIO
 }
 
 /**
- * Generates Option B (AI / Blended Image) while retaining Option A (Original Image).
+ * Generates Option B (GCS Media Lake approved placeholder, AI/blended graphic when explicitly enabled,
+ * or $0.00 branded SVG banner fallback) while retaining Option A (Original Image).
  */
 export async function prepareDualEventImages({
   draftId,
@@ -220,6 +222,8 @@ export async function prepareDualEventImages({
   dateDisplay,
   location,
   badge,
+  category = "",
+  summary = "",
   originalImageUrl,
   originalImageBase64 = "",
   originalImageMimeType = "image/jpeg",
@@ -232,7 +236,41 @@ export async function prepareDualEventImages({
   const aiImageGenEnabled =
     String(process.env.ENABLE_GEMINI_IMAGE_GEN || "").trim().toLowerCase() === "true";
 
-  // Attempt Gemini native image generation / blended re-styling only when explicitly enabled
+  // 1. Check GCS Media Asset Library ($0.00 Flyer-Only / ADR-005 safe placeholders & date-free stock)
+  let resolvedOriginalUrl = originalImageUrl;
+  const isGenericOriginal =
+    !resolvedOriginalUrl ||
+    resolvedOriginalUrl.includes("/assets/photos/00_cover_sanctuary_worship");
+  let lakeMatch = null;
+  try {
+    lakeMatch = await findApprovedPlaceholderMatch({ title, category, summary });
+  } catch {
+    lakeMatch = null;
+  }
+  if (lakeMatch?.buffer) {
+    const ext =
+      lakeMatch.contentType === "image/png"
+        ? "png"
+        : lakeMatch.contentType === "image/webp"
+        ? "webp"
+        : "jpg";
+    const lakeFile = `${safeId}-lake.${ext}`;
+    fs.writeFileSync(path.join(GENERATED_TMP_DIR, lakeFile), lakeMatch.buffer);
+    const lakePath = `/api/media/generated/${lakeFile}`;
+    if (isGenericOriginal) {
+      resolvedOriginalUrl = lakePath;
+    }
+    if (!aiImageGenEnabled) {
+      return {
+        originalImageUrl: resolvedOriginalUrl,
+        aiImageUrl: lakePath,
+        aiAbsoluteUrl: `${publicBaseUrl}${lakePath}`,
+        aiGenerator: `gcs-media-lake:${lakeMatch.objectPath}`,
+      };
+    }
+  }
+
+  // 2. Attempt Gemini native image generation / blended re-styling only when explicitly enabled
   if (apiKey && aiImageGenEnabled) {
     const prompt = originalImageBase64
       ? `Create a clean, modern, bright white-and-burgundy church event graphic inspired by the attached church flyer. Feature crisp visual atmosphere for "${title}" (${dateDisplay}) at Mission Church in Somerville, MA. Use editorial white space, burgundy (#7E151C), and warm gold (#D4AF37) accents. Do NOT include messy tiny paragraphs or unrelated names.`
@@ -271,7 +309,7 @@ export async function prepareDualEventImages({
           fs.writeFileSync(path.join(GENERATED_TMP_DIR, fileName), Buffer.from(imgPart.inlineData.data, "base64"));
           const aiPath = `/api/media/generated/${fileName}`;
           return {
-            originalImageUrl,
+            originalImageUrl: resolvedOriginalUrl,
             aiImageUrl: aiPath,
             aiAbsoluteUrl: `${publicBaseUrl}${aiPath}`,
             aiGenerator: `gemini:${model}`,
@@ -283,13 +321,13 @@ export async function prepareDualEventImages({
     }
   }
 
-  // Deterministic branded banner fallback so Option B always renders crisply
+  // 3. Deterministic branded banner fallback so Option B always renders crisply ($0.00)
   const svgFile = `${safeId}-ai.svg`;
   const svg = buildFallbackBrandedSvg({ title, dateDisplay, location, badge });
   fs.writeFileSync(path.join(GENERATED_TMP_DIR, svgFile), svg, "utf8");
   const aiPath = `/api/media/generated/${svgFile}`;
   return {
-    originalImageUrl,
+    originalImageUrl: resolvedOriginalUrl,
     aiImageUrl: aiPath,
     aiAbsoluteUrl: `${publicBaseUrl}${aiPath}`,
     aiGenerator: "branded-svg-composer",
@@ -305,6 +343,8 @@ export async function parseMonthlyCalendarOrEmail({
   bodyText = "",
   imageBase64 = "",
   imageMimeType = "image/jpeg",
+  images = [],
+  pdfBase64 = "",
 }) {
   const apiKey = resolveGeminiApiKey();
   if (!apiKey) {
@@ -369,8 +409,18 @@ EMAIL BODY:
 ${String(bodyText).slice(0, 4500)}`;
 
   const parts = [{ text: prompt }];
-  if (imageBase64) {
+  const extraImages = Array.isArray(images)
+    ? images.filter((img) => img?.base64)
+    : [];
+  if (extraImages.length) {
+    for (const img of extraImages.slice(0, 3)) {
+      parts.push({ inlineData: { mimeType: img.mimeType || "image/jpeg", data: img.base64 } });
+    }
+  } else if (imageBase64) {
     parts.push({ inlineData: { mimeType: imageMimeType, data: imageBase64 } });
+  }
+  if (pdfBase64) {
+    parts.push({ inlineData: { mimeType: "application/pdf", data: pdfBase64 } });
   }
 
   for (const model of [process.env.GEMINI_MODEL || "gemini-2.5-flash", "gemini-2.0-flash"]) {
