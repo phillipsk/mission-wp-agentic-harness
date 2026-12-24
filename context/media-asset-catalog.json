@@ -20,6 +20,26 @@
   "wp_media_archive": [
     {
       "source": "wp-media-archive",
+      "wp_media_id": 9040,
+      "title": "Watch Night Service — Thursday, December 31, 2026 at 10:00 PM",
+      "alt_text": "Watch Night Service — Thursday, December 31, 2026 at 10:00 PM",
+      "mime_type": "image/png",
+      "width": null,
+      "height": null,
+      "uploaded_at": "2026-12-24T06:33:00",
+      "source_url": "https://missionchurchcooljc.com/wp-content/uploads/2026/12/watch-night-service-dec31-2026-official.png",
+      "rel_path": "wp-media-archive/2026/12/watch-night-service-dec31-2026-official.png",
+      "gcs_uri": "gs://<GCS_MEDIA_BUCKET>/wp-media-archive/2026/12/watch-night-service-dec31-2026-official.png",
+      "bytes": 932814,
+      "sha256": "2eafb23570d872196966da607096fa81b8bcd30fb490fef6e9485a90ae479990",
+      "category": "worship_special",
+      "contains_people_or_children_flag": false,
+      "has_date_stamp_hint": true,
+      "status": "ok",
+      "visual_audit_note": "Official Constant Contact flyer (Dec 21, 2026, msg 1a297d473856ff94). Zero people, exact address, Apostle Henry A. Moultrie, II & Bishop Malcolm D. Mitchell verified."
+    },
+    {
+      "source": "wp-media-archive",
       "wp_media_id": 8978,
       "title": "com.nhncorp.m2app 25.0.8",
       "alt_text": "",
@@ -337,9 +357,10 @@
       "bytes": 408757,
       "sha256": "07100f51dc589f10ef9e433233d1249efe235c5413bac066d533426684cfdc41",
       "category": "other",
-      "contains_people_or_children_flag": false,
+      "contains_people_or_children_flag": true,
       "has_date_stamp_hint": true,
-      "status": "ok"
+      "status": "ok",
+      "visual_audit_note": "Flagged Dec 2026: depicts AI-rendered congregants from behind and misspells Pastor as Bishop Malcolm O. Mitchell (should be D.); superseded by official Constant Contact Watch Night flyer (#9040)."
     },
     {
       "source": "wp-media-archive",
@@ -857,7 +878,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 8872,
-      "title": "Shepherd\u2019s Kitchen December Food Pantry (Cloud Sync Draft)",
+      "title": "Shepherd’s Kitchen December Food Pantry (Cloud Sync Draft)",
       "alt_text": "Shepherd's Kitchen December Food Pantry (Cloud Sync Draft)",
       "mime_type": "image/png",
       "width": 1536,
@@ -1465,7 +1486,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 8724,
-      "title": "Shepherd\u2019s kitchen sept. 5",
+      "title": "Shepherd’s kitchen sept. 5",
       "alt_text": "",
       "mime_type": "image/png",
       "width": 1200,
@@ -1750,7 +1771,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 8657,
-      "title": "Father\u2019s Day 2026",
+      "title": "Father’s Day 2026",
       "alt_text": "",
       "mime_type": "image/png",
       "width": 1448,
@@ -1845,7 +1866,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 8627,
-      "title": "Founder\u2019s Day luncheon",
+      "title": "Founder’s Day luncheon",
       "alt_text": "",
       "mime_type": "image/jpeg",
       "width": 1138,
@@ -1883,7 +1904,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 8618,
-      "title": "Father\u2019s Day love offering",
+      "title": "Father’s Day love offering",
       "alt_text": "",
       "mime_type": "image/png",
       "width": 1024,
@@ -1978,7 +1999,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 8594,
-      "title": "Mother\u2019s Day Fellowship",
+      "title": "Mother’s Day Fellowship",
       "alt_text": "",
       "mime_type": "image/png",
       "width": 382,
@@ -2244,7 +2265,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 8577,
-      "title": "Mother\u2019s day sunday school class",
+      "title": "Mother’s day sunday school class",
       "alt_text": "",
       "mime_type": "image/png",
       "width": 1536,
@@ -2510,7 +2531,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 8541,
-      "title": "Shepherd\u2019s Kitchen food pantry june 2026",
+      "title": "Shepherd’s Kitchen food pantry june 2026",
       "alt_text": "Shepherd's Kitchen food pantry june 2026",
       "mime_type": "image/png",
       "width": 1254,
@@ -3175,7 +3196,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 8399,
-      "title": "Shepherd\u2019s Kitchen March 7",
+      "title": "Shepherd’s Kitchen March 7",
       "alt_text": "",
       "mime_type": "image/png",
       "width": 940,
@@ -4125,7 +4146,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 5732,
-      "title": "Shepherd\u2019s Kitchen",
+      "title": "Shepherd’s Kitchen",
       "alt_text": "Shepherd's Kitchen",
       "mime_type": "image/jpeg",
       "width": 940,
@@ -4182,7 +4203,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 5659,
-      "title": "45th Women\u2019s Council Anniversary Service",
+      "title": "45th Women’s Council Anniversary Service",
       "alt_text": "45th Women's Council Anniversary Service",
       "mime_type": "image/jpeg",
       "width": 1080,
@@ -4543,7 +4564,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 5460,
-      "title": "Father\u2019s day Love offering",
+      "title": "Father’s day Love offering",
       "alt_text": "Father's day Love offering",
       "mime_type": "image/jpeg",
       "width": 512,
@@ -4619,7 +4640,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 5437,
-      "title": "Father\u2019s day bake sale and gift baskets",
+      "title": "Father’s day bake sale and gift baskets",
       "alt_text": "Father's day bake sale and gift baskets",
       "mime_type": "image/png",
       "width": 1200,
@@ -4733,7 +4754,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 5420,
-      "title": "Shepherd\u2019s Kitchen",
+      "title": "Shepherd’s Kitchen",
       "alt_text": "Shepherd's Kitchen",
       "mime_type": "image/png",
       "width": 940,
@@ -4771,7 +4792,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 5412,
-      "title": "Men\u2019s Tie Draft",
+      "title": "Men’s Tie Draft",
       "alt_text": "Men's Tie Draft",
       "mime_type": "image/png",
       "width": 650,
@@ -4828,7 +4849,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 5392,
-      "title": "Mother\u2019s Day",
+      "title": "Mother’s Day",
       "alt_text": "Mother's Day",
       "mime_type": "image/png",
       "width": 940,
@@ -4866,7 +4887,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 5389,
-      "title": "Shepherd\u2019s Kitchen",
+      "title": "Shepherd’s Kitchen",
       "alt_text": "Shepherd's Kitchen",
       "mime_type": "image/jpeg",
       "width": 940,
@@ -5037,7 +5058,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 5353,
-      "title": "UnitedTour2024-03-2-1536\u00d71536-1",
+      "title": "UnitedTour2024-03-2-1536×1536-1",
       "alt_text": "",
       "mime_type": "image/jpeg",
       "width": 1536,
@@ -5056,7 +5077,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 5351,
-      "title": "Shepherd\u2019s Kitchen",
+      "title": "Shepherd’s Kitchen",
       "alt_text": "Shepherd's Kitchen",
       "mime_type": "image/png",
       "width": 940,
@@ -5246,7 +5267,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 5283,
-      "title": "Shepherd\u2019s Kitchen food pantry",
+      "title": "Shepherd’s Kitchen food pantry",
       "alt_text": "Shepherd's Kitchen food pantry",
       "mime_type": "image/png",
       "width": 1200,
@@ -5328,9 +5349,9 @@
       "width": 1174,
       "height": 162,
       "uploaded_at": "2025-01-06T19:54:28",
-      "source_url": "https://missionchurchcooljc.com/wp-content/uploads/2024/12/Screenshot-2025-01-06-at-6.54.01\u202fPM.png",
-      "rel_path": "wp-media-archive/2024/12/Screenshot-2025-01-06-at-6.54.01\u202fPM.png",
-      "gcs_uri": "gs://<GCS_MEDIA_BUCKET>/wp-media-archive/2024/12/Screenshot-2025-01-06-at-6.54.01\u202fPM.png",
+      "source_url": "https://missionchurchcooljc.com/wp-content/uploads/2024/12/Screenshot-2025-01-06-at-6.54.01 PM.png",
+      "rel_path": "wp-media-archive/2024/12/Screenshot-2025-01-06-at-6.54.01 PM.png",
+      "gcs_uri": "gs://<GCS_MEDIA_BUCKET>/wp-media-archive/2024/12/Screenshot-2025-01-06-at-6.54.01 PM.png",
       "bytes": 32855,
       "sha256": "c16d7e0dd0f90a05804ac7569f2e36770d1a86999644d1add0a580ebd404bfff",
       "category": "other",
@@ -5474,7 +5495,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 5160,
-      "title": "Shepherd\u2019s Kitchen",
+      "title": "Shepherd’s Kitchen",
       "alt_text": "Shepherd's Kitchen",
       "mime_type": "image/jpeg",
       "width": 940,
@@ -5569,7 +5590,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 5132,
-      "title": "Shepherd\u2019s Kitchen",
+      "title": "Shepherd’s Kitchen",
       "alt_text": "Shepherd's Kitchen",
       "mime_type": "image/png",
       "width": 940,
@@ -5721,7 +5742,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 4964,
-      "title": "Founder\u2019s tithes",
+      "title": "Founder’s tithes",
       "alt_text": "Founder's tithes",
       "mime_type": "image/png",
       "width": 1137,
@@ -5740,7 +5761,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 4957,
-      "title": "Woman\u2019s Council Anniversary Service",
+      "title": "Woman’s Council Anniversary Service",
       "alt_text": "Woman's Council Anniversary Service",
       "mime_type": "image/png",
       "width": 1920,
@@ -5987,7 +6008,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 4858,
-      "title": "Founder\u2019s Day Celebration",
+      "title": "Founder’s Day Celebration",
       "alt_text": "Founder's Day Celebration",
       "mime_type": "image/png",
       "width": 1200,
@@ -6006,7 +6027,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 4853,
-      "title": "Shepherd\u2019s Kitchen",
+      "title": "Shepherd’s Kitchen",
       "alt_text": "Shepherd's Kitchen",
       "mime_type": "image/png",
       "width": 1080,
@@ -6031,9 +6052,9 @@
       "width": 1080,
       "height": 1394,
       "uploaded_at": "2024-07-24T21:41:45",
-      "source_url": "https://missionchurchcooljc.com/wp-content/uploads/2024/07/Screenshot-2024-07-24-at-9.41.30\u202fPM.png",
-      "rel_path": "wp-media-archive/2024/07/Screenshot-2024-07-24-at-9.41.30\u202fPM.png",
-      "gcs_uri": "gs://<GCS_MEDIA_BUCKET>/wp-media-archive/2024/07/Screenshot-2024-07-24-at-9.41.30\u202fPM.png",
+      "source_url": "https://missionchurchcooljc.com/wp-content/uploads/2024/07/Screenshot-2024-07-24-at-9.41.30 PM.png",
+      "rel_path": "wp-media-archive/2024/07/Screenshot-2024-07-24-at-9.41.30 PM.png",
+      "gcs_uri": "gs://<GCS_MEDIA_BUCKET>/wp-media-archive/2024/07/Screenshot-2024-07-24-at-9.41.30 PM.png",
       "bytes": 2553512,
       "sha256": "1389bdcf0fa6be87db7b67dd51aeacab596bd8c63b991fc7039b2c48c8b49c6e",
       "category": "other",
@@ -6253,7 +6274,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 4693,
-      "title": "Father\u2019s Day Love Offering",
+      "title": "Father’s Day Love Offering",
       "alt_text": "Father's Day Love Offering",
       "mime_type": "image/jpeg",
       "width": 940,
@@ -6310,7 +6331,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 4690,
-      "title": "Father\u2019s Day Bakesale",
+      "title": "Father’s Day Bakesale",
       "alt_text": "Father's Day Bakesale",
       "mime_type": "image/jpeg",
       "width": 1200,
@@ -6405,7 +6426,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 4674,
-      "title": "Father\u2019s Day",
+      "title": "Father’s Day",
       "alt_text": "Father's Day",
       "mime_type": "image/png",
       "width": 1920,
@@ -6500,7 +6521,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 4665,
-      "title": "Men\u2019s Health",
+      "title": "Men’s Health",
       "alt_text": "Men's Health",
       "mime_type": "image/png",
       "width": 1920,
@@ -6595,7 +6616,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 4637,
-      "title": "Mother\u2019s Day",
+      "title": "Mother’s Day",
       "alt_text": "Mother's Day",
       "mime_type": "image/jpeg",
       "width": 1600,
@@ -6614,7 +6635,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 4634,
-      "title": "Mother\u2019s Day Baskets",
+      "title": "Mother’s Day Baskets",
       "alt_text": "Mother's Day Baskets",
       "mime_type": "image/png",
       "width": 1200,
@@ -6652,7 +6673,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 4627,
-      "title": "Founder\u2019s Day",
+      "title": "Founder’s Day",
       "alt_text": "Founder's Day",
       "mime_type": "image/jpeg",
       "width": 960,
@@ -6690,7 +6711,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 4624,
-      "title": "Shepherd\u2019s Kitchen",
+      "title": "Shepherd’s Kitchen",
       "alt_text": "",
       "mime_type": "image/jpeg",
       "width": 810,
@@ -6728,7 +6749,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 4588,
-      "title": "Men\u2019s Brotherhood Service",
+      "title": "Men’s Brotherhood Service",
       "alt_text": "Men's Brotherhood Service",
       "mime_type": "image/png",
       "width": 1920,
@@ -6804,7 +6825,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 4581,
-      "title": "Shepherd\u2019s Kitchen",
+      "title": "Shepherd’s Kitchen",
       "alt_text": "Shepherd's Kitchen",
       "mime_type": "image/png",
       "width": 1080,
@@ -7127,7 +7148,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 4511,
-      "title": "Shepherd\u2019s Kitchen",
+      "title": "Shepherd’s Kitchen",
       "alt_text": "",
       "mime_type": "image/jpeg",
       "width": 1080,
@@ -7203,15 +7224,15 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 4465,
-      "title": "Screenshot 2024-02-05 at 11.39.40\u202fAM",
+      "title": "Screenshot 2024-02-05 at 11.39.40 AM",
       "alt_text": "",
       "mime_type": "image/png",
       "width": 1540,
       "height": 608,
       "uploaded_at": "2024-02-05T12:39:55",
-      "source_url": "https://missionchurchcooljc.com/wp-content/uploads/2024/02/Screenshot-2024-02-05-at-11.39.40\u202fAM.png",
-      "rel_path": "wp-media-archive/2024/02/Screenshot-2024-02-05-at-11.39.40\u202fAM.png",
-      "gcs_uri": "gs://<GCS_MEDIA_BUCKET>/wp-media-archive/2024/02/Screenshot-2024-02-05-at-11.39.40\u202fAM.png",
+      "source_url": "https://missionchurchcooljc.com/wp-content/uploads/2024/02/Screenshot-2024-02-05-at-11.39.40 AM.png",
+      "rel_path": "wp-media-archive/2024/02/Screenshot-2024-02-05-at-11.39.40 AM.png",
+      "gcs_uri": "gs://<GCS_MEDIA_BUCKET>/wp-media-archive/2024/02/Screenshot-2024-02-05-at-11.39.40 AM.png",
       "bytes": 309280,
       "sha256": "c8e74e318c3f353695a5a62b5c89b8fbe6aebbc6f314445316718cb51605b185",
       "category": "other",
@@ -7678,7 +7699,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 4358,
-      "title": "Shepherd\u2019s Kitchen",
+      "title": "Shepherd’s Kitchen",
       "alt_text": "Shepherd's Kitchen",
       "mime_type": "image/png",
       "width": 1080,
@@ -8077,7 +8098,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 4256,
-      "title": "30th Pastoral And Church Anniversary \u2013 New Life Church, Central Falls, RI",
+      "title": "30th Pastoral And Church Anniversary – New Life Church, Central Falls, RI",
       "alt_text": "30th Pastoral And Church Anniversary - New Life Church, Central Falls, RI",
       "mime_type": "image/jpeg",
       "width": 1200,
@@ -8115,7 +8136,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 4252,
-      "title": "Pastor Mitchell\u2019s 16th Pastoral Anniversary!",
+      "title": "Pastor Mitchell’s 16th Pastoral Anniversary!",
       "alt_text": "Pastor Mitchell's 16th Pastoral Anniversary!",
       "mime_type": "image/png",
       "width": 1200,
@@ -8134,7 +8155,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 4250,
-      "title": "Women\u2019s Council 43Rd Anniversary Service",
+      "title": "Women’s Council 43Rd Anniversary Service",
       "alt_text": "Women's Council 43Rd Anniversary Service",
       "mime_type": "image/jpeg",
       "width": 1200,
@@ -8191,7 +8212,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 4241,
-      "title": "Shepherd\u2019s Kitchen",
+      "title": "Shepherd’s Kitchen",
       "alt_text": "Shepherd's Kitchen",
       "mime_type": "image/png",
       "width": 1200,
@@ -8229,7 +8250,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 4195,
-      "title": "Apostle\u2019s Birthday Tribute",
+      "title": "Apostle’s Birthday Tribute",
       "alt_text": "Apostle's Birthday Tribute",
       "mime_type": "image/png",
       "width": 1200,
@@ -8286,7 +8307,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 4154,
-      "title": "Shepherd\u2019s Kitchen",
+      "title": "Shepherd’s Kitchen",
       "alt_text": "Shepherd's Kitchen",
       "mime_type": "image/jpeg",
       "width": 1200,
@@ -8552,7 +8573,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 4059,
-      "title": "Tabitha\u2019s Closet",
+      "title": "Tabitha’s Closet",
       "alt_text": "",
       "mime_type": "image/png",
       "width": 250,
@@ -8666,7 +8687,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 4053,
-      "title": "Shepherd\u2019s Kitchen",
+      "title": "Shepherd’s Kitchen",
       "alt_text": "Shepherd's Kitchen",
       "mime_type": "image/jpeg",
       "width": 250,
@@ -8685,7 +8706,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 4051,
-      "title": "Women\u2019s Department",
+      "title": "Women’s Department",
       "alt_text": "",
       "mime_type": "image/png",
       "width": 250,
@@ -8704,7 +8725,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 4050,
-      "title": "Men\u2019s Department",
+      "title": "Men’s Department",
       "alt_text": "",
       "mime_type": "image/png",
       "width": 250,
@@ -8780,7 +8801,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 4019,
-      "title": "Youth ALG \u2013 Break The Strongholds",
+      "title": "Youth ALG – Break The Strongholds",
       "alt_text": "Youth ALG - Break The Strongholds",
       "mime_type": "image/jpeg",
       "width": 1600,
@@ -9008,7 +9029,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 3922,
-      "title": "Mother\u2019s Day Fellowship",
+      "title": "Mother’s Day Fellowship",
       "alt_text": "Mother's Day Fellowship",
       "mime_type": "image/jpeg",
       "width": 1200,
@@ -9179,7 +9200,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 3858,
-      "title": "Woman\u2019s Prayer with Pastor",
+      "title": "Woman’s Prayer with Pastor",
       "alt_text": "Woman's Prayer with Pastor",
       "mime_type": "image/png",
       "width": 1200,
@@ -9939,7 +9960,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 3726,
-      "title": "Shepherd\u2019s Kitchen",
+      "title": "Shepherd’s Kitchen",
       "alt_text": "Shepherd's Kitchen",
       "mime_type": "image/jpeg",
       "width": 960,
@@ -10490,7 +10511,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 3627,
-      "title": "Family-Week-Logo-2016-300\u00d7214-1",
+      "title": "Family-Week-Logo-2016-300×214-1",
       "alt_text": "",
       "mime_type": "image/jpeg",
       "width": 300,
@@ -10566,7 +10587,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 3596,
-      "title": "Women\u2019s Council Anniversary Service",
+      "title": "Women’s Council Anniversary Service",
       "alt_text": "Women's Council Anniversary Service",
       "mime_type": "image/png",
       "width": 1200,
@@ -10737,7 +10758,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 3548,
-      "title": "Apostle Moultrie\u2019s 80th Birthday Celebration",
+      "title": "Apostle Moultrie’s 80th Birthday Celebration",
       "alt_text": "Apostle Moultrie's 80th Birthday Celebration",
       "mime_type": "image/png",
       "width": 1200,
@@ -13226,7 +13247,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 2033,
-      "title": "Untitled design \u2013 2022-01-25T142834.718",
+      "title": "Untitled design – 2022-01-25T142834.718",
       "alt_text": "",
       "mime_type": "image/png",
       "width": 512,
@@ -13245,7 +13266,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 2031,
-      "title": "Untitled design \u2013 2022-01-25T142133.234",
+      "title": "Untitled design – 2022-01-25T142133.234",
       "alt_text": "",
       "mime_type": "image/png",
       "width": 350,
@@ -13378,7 +13399,7 @@
     {
       "source": "wp-media-archive",
       "wp_media_id": 1994,
-      "title": "(8) Charlie Weeks \u2013 Google Chrome 2019-11-12 10.38",
+      "title": "(8) Charlie Weeks – Google Chrome 2019-11-12 10.38",
       "alt_text": "",
       "mime_type": "image/png",
       "width": 1329,
@@ -13637,9 +13658,10 @@
       "bytes": 446002,
       "sha256": "6cbbb1f9b59e7ae3f1ded560e63c8d76d488444cef314ccc22707743f0c4398c",
       "category": "prayer_services",
-      "contains_people_or_children_flag": false,
+      "contains_people_or_children_flag": true,
       "has_date_stamp_hint": false,
-      "status": "ok"
+      "status": "ok",
+      "visual_audit_note": "Flagged Dec 2026: depicts musicians/people praying in a circle; do not use on Events/Posts."
     },
     {
       "source": "wp-media-archive",
@@ -13656,9 +13678,10 @@
       "bytes": 457466,
       "sha256": "06134638a6d5a6294c23d70e385d8cb3b4c7c854cec215c331e14c7bb17fb72a",
       "category": "prayer_services",
-      "contains_people_or_children_flag": false,
+      "contains_people_or_children_flag": true,
       "has_date_stamp_hint": false,
-      "status": "ok"
+      "status": "ok",
+      "visual_audit_note": "Flagged Dec 2026: stock photo of a man praying; do not use on Events/Posts."
     },
     {
       "source": "wp-media-archive",
@@ -16174,10 +16197,10 @@
     },
     {
       "source": "mac-downloads-curated",
-      "filename": "DALL\u00b7E 2024-03-13 14.35.27 - Illustration of a vibrant scene inside an Apostolic Black church during a daytime prayer service, captured in the middle of the day with sunlight stre.webp",
-      "local_rel_path": "DALL\u00b7E 2024-03-13 14.35.27 - Illustration of a vibrant scene inside an Apostolic Black church during a daytime prayer service, captured in the middle of the day with sunlight stre.webp",
-      "rel_path": "mac-downloads-curated/DALL\u00b7E 2024-03-13 14.35.27 - Illustration of a vibrant scene inside an Apostolic Black church during a daytime prayer service, captured in the middle of the day with sunlight stre.webp",
-      "gcs_uri": "gs://<GCS_MEDIA_BUCKET>/mac-downloads-curated/DALL\u00b7E 2024-03-13 14.35.27 - Illustration of a vibrant scene inside an Apostolic Black church during a daytime prayer service, captured in the middle of the day with sunlight stre.webp",
+      "filename": "DALL·E 2024-03-13 14.35.27 - Illustration of a vibrant scene inside an Apostolic Black church during a daytime prayer service, captured in the middle of the day with sunlight stre.webp",
+      "local_rel_path": "DALL·E 2024-03-13 14.35.27 - Illustration of a vibrant scene inside an Apostolic Black church during a daytime prayer service, captured in the middle of the day with sunlight stre.webp",
+      "rel_path": "mac-downloads-curated/DALL·E 2024-03-13 14.35.27 - Illustration of a vibrant scene inside an Apostolic Black church during a daytime prayer service, captured in the middle of the day with sunlight stre.webp",
+      "gcs_uri": "gs://<GCS_MEDIA_BUCKET>/mac-downloads-curated/DALL·E 2024-03-13 14.35.27 - Illustration of a vibrant scene inside an Apostolic Black church during a daytime prayer service, captured in the middle of the day with sunlight stre.webp",
       "bytes": 621888,
       "sha256": "43bd6bbb9d1f8072cb1ce3a4be46a46958789e4411b5f2d8929bb5289230ba9d",
       "category": "prayer_services",
@@ -17744,10 +17767,10 @@
     },
     {
       "source": "mac-downloads-curated",
-      "filename": "Shepherd\u2019s Kitchen December Food Pantry.png",
-      "local_rel_path": "Shepherd\u2019s Kitchen December Food Pantry.png",
-      "rel_path": "mac-downloads-curated/Shepherd\u2019s Kitchen December Food Pantry.png",
-      "gcs_uri": "gs://<GCS_MEDIA_BUCKET>/mac-downloads-curated/Shepherd\u2019s Kitchen December Food Pantry.png",
+      "filename": "Shepherd’s Kitchen December Food Pantry.png",
+      "local_rel_path": "Shepherd’s Kitchen December Food Pantry.png",
+      "rel_path": "mac-downloads-curated/Shepherd’s Kitchen December Food Pantry.png",
+      "gcs_uri": "gs://<GCS_MEDIA_BUCKET>/mac-downloads-curated/Shepherd’s Kitchen December Food Pantry.png",
       "bytes": 2337498,
       "sha256": "b680b661ad78b47f55b40d7a1c40e3754e075e8c1b574bb1699be67d44f2e3a0",
       "category": "shepherds_kitchen",
@@ -19522,7 +19545,7 @@
       "filename": "brotherhood_sisterhood_jan8_opt1.jpg",
       "artifact_source": "brotherhood_sisterhood_jan8_opt1_1796873516086.jpg",
       "category": "brotherhood_sisterhood",
-      "description": "Separate Brotherhood & Sisterhood Quarterly Prayers \u2014 Option 1 (Split Navy/Burgundy)",
+      "description": "Separate Brotherhood & Sisterhood Quarterly Prayers — Option 1 (Split Navy/Burgundy)",
       "target_date": "2027-01-08",
       "contains_people_or_children_flag": false,
       "rel_path": "placeholders/brotherhood_sisterhood_jan8_opt1.jpg",
@@ -19538,7 +19561,7 @@
       "filename": "brotherhood_sisterhood_jan8_opt2.jpg",
       "artifact_source": "brotherhood_sisterhood_jan8_opt2_1796873528015.jpg",
       "category": "brotherhood_sisterhood",
-      "description": "Separate Brotherhood & Sisterhood Quarterly Prayers \u2014 Option 2 (Editorial Cream Frame)",
+      "description": "Separate Brotherhood & Sisterhood Quarterly Prayers — Option 2 (Editorial Cream Frame)",
       "target_date": "2027-01-08",
       "contains_people_or_children_flag": false,
       "rel_path": "placeholders/brotherhood_sisterhood_jan8_opt2.jpg",
@@ -19619,7 +19642,7 @@
       "filename": "brotherhood_sisterhood_jan8_aligned_burgundy.jpg",
       "artifact_source": "brotherhood_sisterhood_jan8_aligned_burgundy_1796910103832.jpg",
       "category": "brotherhood_sisterhood",
-      "description": "Separate Brotherhood & Sisterhood Quarterly Prayers \u2014 Aligned Option A (Burgundy & Study Lamp, Modeled on #8900)",
+      "description": "Separate Brotherhood & Sisterhood Quarterly Prayers — Aligned Option A (Burgundy & Study Lamp, Modeled on #8900)",
       "target_date": "2027-01-08",
       "contains_people_or_children_flag": false,
       "rel_path": "placeholders/brotherhood_sisterhood_jan8_aligned_burgundy.jpg",
@@ -19633,7 +19656,7 @@
       "filename": "brotherhood_sisterhood_jan8_aligned_twilight.jpg",
       "artifact_source": "brotherhood_sisterhood_jan8_aligned_twilight_1796910182091.jpg",
       "category": "brotherhood_sisterhood",
-      "description": "Separate Brotherhood & Sisterhood Quarterly Prayers \u2014 Aligned Option B (Twilight Cross & Open Bible, Modeled on #8562)",
+      "description": "Separate Brotherhood & Sisterhood Quarterly Prayers — Aligned Option B (Twilight Cross & Open Bible, Modeled on #8562)",
       "target_date": "2027-01-08",
       "contains_people_or_children_flag": false,
       "rel_path": "placeholders/brotherhood_sisterhood_jan8_aligned_twilight.jpg",
@@ -19647,7 +19670,7 @@
       "filename": "prayer_rooms_flyer_refresh_v2.jpg",
       "artifact_source": "prayer_rooms_flyer_refresh_v2_jpg_1796933769362.jpg",
       "category": "prayer_rooms",
-      "description": "4th Tuesday Divided Prayer Rooms v2 (Elder Shand removed \u2014 Elder Speller & Elder Leon)",
+      "description": "4th Tuesday Divided Prayer Rooms v2 (Elder Shand removed — Elder Speller & Elder Leon)",
       "target_date": "monthly_4th_tue",
       "contains_people_or_children_flag": false,
       "rel_path": "placeholders/prayer_rooms_flyer_refresh_v2.jpg",
@@ -19663,7 +19686,7 @@
       "filename": "shepherds_kitchen_jan2_2027.jpg",
       "artifact_source": "shepherds_kitchen_jan2_2027_1796933789655.jpg",
       "category": "shepherds_kitchen",
-      "description": "Shepherd's Kitchen Food Pantry \u2014 Saturday, January 2, 2027 (9:15 AM - 10:45 AM)",
+      "description": "Shepherd's Kitchen Food Pantry — Saturday, January 2, 2027 (9:15 AM - 10:45 AM)",
       "target_date": "2027-01-02",
       "contains_people_or_children_flag": false,
       "rel_path": "placeholders/shepherds_kitchen_jan2_2027.jpg",
@@ -19679,7 +19702,7 @@
       "filename": "plugged_in_fellowship_jan22_2027_tba.jpg",
       "artifact_source": "plugged_in_fellowship_jan22_2027_tba_1796933806991.jpg",
       "category": "plugged_in",
-      "description": "Plugged In Youth & Young Adult Fellowship \u2014 Friday, January 22, 2027 (All-Day / Time TBA)",
+      "description": "Plugged In Youth & Young Adult Fellowship — Friday, January 22, 2027 (All-Day / Time TBA)",
       "target_date": "2027-01-22",
       "contains_people_or_children_flag": false,
       "rel_path": "placeholders/plugged_in_fellowship_jan22_2027_tba.jpg",
@@ -19695,7 +19718,7 @@
       "filename": "abypu_youth_jan29_placeholder_tba.jpg",
       "artifact_source": "abypu_youth_jan29_placeholder_tba_1796933823932.jpg",
       "category": "abypu_youth",
-      "description": "ABYPU Quarterly Youth Service \u2014 Friday, January 29, 2027 (All-Day / Time TBA)",
+      "description": "ABYPU Quarterly Youth Service — Friday, January 29, 2027 (All-Day / Time TBA)",
       "target_date": "2027-01-29",
       "contains_people_or_children_flag": false,
       "rel_path": "placeholders/abypu_youth_jan29_placeholder_tba.jpg",

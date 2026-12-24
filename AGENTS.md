@@ -49,7 +49,10 @@ Instead of fine-tuning a model or relying on ad-hoc chat prompts, agents load fi
    - Never use candid photos of children, youth, or congregation members as Featured Images on Calendar Events (`mec-events`) or Posts (`post`).
    - Assign the exact same approved flyer/stock graphic to both the Event and its paired Post.
    - Preserve clergy/speaker names; strip lay participant personal phone numbers/emails using `sanitizePublicCopy()` in `cloud-orchestrator/wordpress-publisher.js`.
-3. **Pre-Commit Hygiene Guard:**
+3. **API & Headless-First Operations (Browser as Fallback Only):**
+   - **Default to HMAC REST & CLIs (no `/wp-admin` login required):** Use `GET /wp-json/mission/v1/inventory` (or public `GET /wp-json/wp/v2/...`) for scans, `scripts/wp-media-upload.py` for approved media uploads, `POST /wp-json/mission/v1/publish` for creating/updating Posts and single-date MEC Events (plus Featured Image swaps, `postDate` ordering, and cache flushes), and `npm --prefix scripts/responsive-qa run audit` for responsive QA (**run from one chat/process at a time** so `reports/responsive-ui-audit/` outputs do not collide). `wordpress-plugin/mission-church-cloud-sync.php` (`v1.2.0`) also defines `/wp-json/mission/v1/snippets`, `/cache/flush`, `action: "trash"` / `"untrash"`, and MEC `notInDays` / `advancedDays` updates once pasted into WP Code Snippets.
+   - **Browser fallback only:** Use a browser session only when an endpoint is unavailable (e.g., returns `404` before `v1.2.0` is pasted into Code Snippets) or for visual Elementor layout edits, plugin updates, and third-party UIs without APIs. Check login status first and **prompt the user to sign in via the browser pane** if redirected to `/wp-login.php`.
+4. **Pre-Commit Hygiene Guard:**
    - Always run `python3 scripts/verify_public_hygiene.py` before committing or pushing.
 
 ---

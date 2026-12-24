@@ -45,6 +45,19 @@ Every WordPress event, post, flyer, or calendar reconciliation across **Gmail (`
 - **Matching Event + Post Artwork & Emailed Flyer Swap:** Always assign the **same flyer graphic** to both the Calendar Event (`mec-events`) and Homepage Post (`post`). Reusable placeholders stored in `gs://${GCS_MEDIA_BUCKET}/placeholders/` hold the slot cleanly; inspect & replace old baked-in dates (e.g., `2026` → `2027`), and swap in official emailed flyers if ministry leaders send one closer to the event date.
 - **Dedicated GCS Media Asset Library (`Isolated`):** `gs://${GCS_MEDIA_BUCKET}` stores `wp-media-archive/`, `mac-downloads-curated/`, `placeholders/`, `config/harness.local.json`, `reports/`, and `catalog/media-asset-catalog.json` (search `context/media-asset-catalog.json` before creating new visuals). Keep automated Cloud Run paid Gemini image generation **paused (`$0.00`)**.
 - **Visual Previews Mandatory:** Whenever referencing WP Media IDs or proposing flyer options in chat or the Living Dashboard, always embed real visual thumbnails.
-- **Clergy Preserved / Lay Members Redacted:** Preserve named clergy and platform speakers (*Bishop*, *Apostle*, *Pastor*, *Elder*, *First Lady*, *Minister*, *Missionary*, *Deacon*, *Evangelist*). Strip regular lay member phone numbers, personal emails, or internal coordinator logistics (`"Please see Sister X"`) → replace with official church office (`${CHURCH_SENDER_EMAIL}` / `${CHURCH_PUBLIC_PHONE}`) unless explicitly instructed otherwise.
+- **Clergy Preserved / Exact Spelling / Lay Members Redacted:** Preserve named clergy and platform speakers (*Bishop*, *Apostle*, *Pastor*, *Elder*, *First Lady*, *Minister*, *Missionary*, *Deacon*, *Evangelist*). Always spell the Pastor's name **`Bishop Malcolm D. Mitchell`** (middle initial **`D.`**, **NEVER** `O.`) and the Founder's name **`Apostle Henry A. Moultrie, II`** across all posts, events, flyers, and alt text. Visually inspect candidate images before trusting `contains_people_or_children_flag` in `context/media-asset-catalog.json` (audit Dec 2026 caught false negatives `#8920`, `#1625`, `#1618`). Strip regular lay member phone numbers, personal emails, or internal coordinator logistics (`"Please see Sister X"`) → replace with official church office (`${CHURCH_SENDER_EMAIL}` / `${CHURCH_PUBLIC_PHONE}`) unless explicitly instructed otherwise.
 - **Asset URL Preservation:** Never rename existing `/wp-content/uploads/2026/11/` URLs hardcoded in Elementor Custom Code `#8871`. Never delete live custom Featured Images added by Kevin (`2026/12/...`).
 - **PDF Attachment Hygiene:** When asking church leadership to refresh recurring annual PDFs (e.g., *365-Day Bible Reading Plan*), retire/trash the stale WP draft and attach the reference PDF directly in the email draft rather than exposing old public WordPress URLs.
+
+---
+
+## 5. Homepage Post Ordering & Evergreen Backfill Rule
+
+- **Never Delete Past Event Posts:** Keep completed event posts (`post`) published in the WordPress archive rather than deleting or trashing them.
+- **Upcoming Priority First (4 Homepage Cards):** Order the 4 Homepage Post cards so the **soonest upcoming event** always sits in slot `#1` (via newest `post_date`).
+- **Evergreen Backfill:** When fewer than 4 upcoming events are published, backfill the remaining slots (up to the last 3 cards) with generic evergreen church posts:
+  - *2026 Building Fund Pledge* (`#8516`, flyer `#8519`)
+  - *BAND App!* (`#5653`, flyer `#8784`)
+  - *Next Steps Class* (`#8799`, flyer `#8783`)
+  - *Do NOT create standalone Covenant Partner homepage posts* (kept inside MEC `#3187` per Section 2).
+- **Scheduled-Post Ordering Check:** When scheduled future posts auto-publish (e.g., `#9022` on Dec 26, `#8997` on Dec 28), review/adjust `post_date` so an earlier upcoming event (like Dec 31 Watch Night `#8914`) remains in slot `#1` until it passes.

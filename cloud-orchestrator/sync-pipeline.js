@@ -41,10 +41,96 @@ const DEFAULT_SENDER_EMAIL =
 const DEFAULT_BAND_KEY = process.env.BAND_KEY || HARNESS_CFG.bandGroupId || "YOUR_BAND_GROUP_ID";
 const DEFAULT_BAND_SHARE_URL =
   process.env.BAND_SHARE_URL || HARNESS_CFG.bandShareUrl || "https://www.band.us/n/EXAMPLE";
+const DEFAULT_CC_DOMAIN =
+  process.env.CHURCH_CC_DOMAIN || HARNESS_CFG.constantContactDomain || "ccsend.com";
 const DEFAULT_GMAIL_QUERY =
   process.env.GMAIL_SYNC_QUERY ||
   HARNESS_CFG.gmailSyncQuery ||
-  `in:inbox -from:me -subject:"[Approval Needed]" (from:${DEFAULT_SENDER_EMAIL} OR from:band.us)`;
+  `in:inbox -from:me -subject:"[Approval Needed]" -from:remind_noreply@band.com -subject:"minutes to the" (from:${DEFAULT_SENDER_EMAIL} OR from:${DEFAULT_CC_DOMAIN})`;
+
+const INTERNAL_NEVER_PUBLISH_RE =
+  /\b(staff\s+meeting|deacons?\s+m(?:ee)?t(?:in)?g|trustee\s+board|ministerial\s+staff|nurturing\s+moms|ushers?\s*\/?\s*greeters?|music\s+rehearsal|preliminary\s+\d{4}\s+church\s+calendar)\b/i;
+
+export function shouldSkipEmailMessage({ from = "", subject = "", plain = "" } = {}) {
+  const fromLower = String(from || "").toLowerCase();
+  const subj = String(subject || "");
+  if (/\[Mission Church Approval Needed\]/i.test(subj)) {
+    return { skip: true, reason: "approval-loop-self" };
+  }
+  if (fromLower.includes("remind_noreply@band.com")) {
+    return { skip: true, reason: "band-daily-recap-digest" };
+  }
+  if (
+    (fromLower.includes("band.com") || fromLower.includes("band.us")) &&
+    /\b\d+\s+minutes?\s+to\s+the\b/i.test(subj)
+  ) {
+    return { skip: true, reason: "band-late-reminder-truncated" };
+  }
+  if (INTERNAL_NEVER_PUBLISH_RE.test(subj) || INTERNAL_NEVER_PUBLISH_RE.test(String(plain || "").slice(0, 600))) {
+    return { skip: true, reason: "internal-never-publish" };
+  }
+  return { skip: false, reason: "" };
+}
+
+export function normalizeEmailBurstKey(subject = "", remoteImageUrl = "") {
+  if (remoteImageUrl && /files\.constantcontact\.com/i.test(remoteImageUrl)) {
+    try {
+      const u = new URL(remoteImageUrl);
+      return `cc-flyer:${u.pathname.toLowerCase()}`;
+    } catch {
+      return `cc-flyer:${remoteImageUrl.split("?")[0].toLowerCase()}`;
+    }
+  }
+  const cleanSubj = String(subject || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]+/g, " ")
+    .replace(/\b(today|tonight|this morning|this sunday|this tuesday|this friday|reminder|invite someone to|join us for|join us|you are invited to|please|we need your support)\b/g, " ")
+    .replace(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\s+\d{1,2}(?:st|nd|rd|th)?(?:\s+\d{2,4})?\b/g, " ")
+    .replace(/\b\d{1,2}\s+\d{1,2}(?:\s+\d{2,4})?\b/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return `subj:${cleanSubj.slice(0, 64)}`;
+}
+
+export function parseBandIcsEvents(icsText = "") {
+  if (!icsText) return [];
+  const unfolded = String(icsText).replace(/\r?\n[ \t]/g, "");
+  const lines = unfolded.split(/\r?\n/);
+  const events = [];
+  let cur = null;
+  const unescapeIcs = (val) =>
+    String(val || "")
+      .replace(/\\n/gi, "\n")
+      .replace(/\\,/g, ",")
+      .replace(/\\;/g, ";")
+      .replace(/\\\\/g, "\\")
+      .trim();
+
+  for (const line of lines) {
+    if (line === "BEGIN:VEVENT") {
+      cur = { uid: "", summary: "", dtstart: "", dtend: "", location: "", description: "", rrule: "" };
+      continue;
+    }
+    if (line === "END:VEVENT" && cur) {
+      events.push(cur);
+      cur = null;
+      continue;
+    }
+    if (!cur || !line.includes(":")) continue;
+    const colonIdx = line.indexOf(":");
+    const rawKey = line.slice(0, colonIdx).toUpperCase();
+    const key = rawKey.split(";")[0];
+    const value = line.slice(colonIdx + 1);
+    if (key === "UID") cur.uid = value.trim();
+    else if (key === "SUMMARY") cur.summary = unescapeIcs(value);
+    else if (key === "DTSTART") cur.dtstart = value.trim();
+    else if (key === "DTEND") cur.dtend = value.trim();
+    else if (key === "LOCATION") cur.location = unescapeIcs(value);
+    else if (key === "DESCRIPTION") cur.description = unescapeIcs(value);
+    else if (key === "RRULE") cur.rrule = value.trim();
+  }
+  return events;
+}
 
 function normalizeEventDedupKey(title = "", startDate = "", dateDisplay = "") {
   const cleanTitle = String(title || "")
@@ -133,7 +219,8 @@ Given the source text and optional flyer/event image:
   - "recurring_event" ("isRecurring": true) if it is purely a routine recurring weekly service reminder already on M.E. Calendar (regular Sunday Worship at 12 PM, Monday 6:30 AM Morning Prayer, Tue–Thu 7:00 AM Prayer Line, Tuesday 7:30 PM Bible Study).
   - "special_event" ("isRecurring": false) if it is a net-new dated gathering/service/pantry/conference -> publishes WordPress Post + M.E. Calendar Event.
   - "announcement_post" ("isRecurring": false) if it is a general non-event church update (Building Fund pledge, BAND highlight, community news) -> publishes WordPress Post ONLY.
-- PRIVACY & SPEAKER RULE: In "summary" and "title", STRIP regular church participant / lay member names (e.g., Sister X, Brother Y organizing snacks/logistics or personal contact info) while KEEPING clergy members and billed speakers (Bishop, Pastor, Apostle, Elder, First Lady, Evangelist, Minister, featured speakers).
+- PRIVACY & SPEAKER RULE: In "summary" and "title", STRIP regular church participant / lay member names (e.g., Sister X, Brother Y organizing snacks/logistics or personal contact info) while KEEPING clergy members and billed speakers (Bishop, Pastor, Apostle, Elder, First Lady, Evangelist, Minister, featured speakers). Always spell the Pastor's name "Bishop Malcolm D. Mitchell" (middle initial D., NEVER O.) and Founder "Apostle Henry A. Moultrie, II".
+- DATE RECONCILIATION RULE: Resolve relative phrases like "tonight", "today", or "this Sunday" using the email "Date:" header. If an attached flyer image prints a date/time that conflicts with the email Subject (e.g., a stale copy-pasted month), prefer the date printed on the flyer image.
 Return ONLY valid JSON (no markdown fences) with keys:
 {
   "title": "concise, engaging post title (max 70 chars)",
@@ -270,19 +357,32 @@ function flattenGmailParts(payload, acc = []) {
 function extractBestImageUrlFromHtml(html) {
   if (!html) return "";
   const matches = [...html.matchAll(/<img[^>]+src=["']([^"']+)["']/gi)].map((m) => m[1]);
-  for (const url of matches) {
+  const isIgnored = (url) => {
     const lower = url.toLowerCase();
-    if (
+    return (
       lower.includes("on.jsp") ||
+      lower.includes("cc.rs6.net/on.jsp") ||
+      lower.includes("r20.rs6.net/on.jsp") ||
+      lower.includes("static.ctctcdn.com") ||
+      lower.includes("email-track.ncloud.com") ||
+      lower.includes("ssl.pstatic.net/cmstatic/mail") ||
       lower.includes("spacer") ||
       lower.includes("constantcontact.com/images") ||
       lower.includes("imgssl.constantcontact.com/letters/images") ||
       lower.endsWith(".gif") ||
       lower.includes("referral") ||
       lower.includes("footer")
-    ) {
-      continue;
+    );
+  };
+  // Pass 1: Prefer Constant Contact hosted flyer assets first
+  for (const url of matches) {
+    if (url.startsWith("https://files.constantcontact.com/") && !isIgnored(url)) {
+      return url;
     }
+  }
+  // Pass 2: Fallback to any other non-tracking HTTPS image
+  for (const url of matches) {
+    if (isIgnored(url)) continue;
     if (url.startsWith("https://")) return url;
   }
   return "";
@@ -380,6 +480,31 @@ export async function runBandSync(publicDir) {
   }
 
   const albums = Array.from(new Set(manifestPhotos.map((p) => p.album_name).filter(Boolean)));
+  const bandIcsUrl = (process.env.BAND_ICS_URL || HARNESS_CFG.bandIcsUrl || "").trim();
+  if (bandIcsUrl) {
+    try {
+      const normalizedUrl = bandIcsUrl.replace(/^webcal:\/\//i, "https://");
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 10000);
+      const res = await fetch(normalizedUrl, { signal: ctrl.signal });
+      clearTimeout(timer);
+      if (res.ok) {
+        const icsText = await res.text();
+        const events = parseBandIcsEvents(icsText);
+        return {
+          mode: "live-band-ics-feed",
+          bandId: DEFAULT_BAND_KEY,
+          eventsFetched: events.length,
+          events,
+          curatedAlbumsCount: albums.length,
+          curatedPhotosCount: manifestPhotos.length,
+        };
+      }
+    } catch {
+      // Fallback to Open API or manifest summary
+    }
+  }
+
   const bandToken = process.env.BAND_ACCESS_TOKEN?.trim();
 
   if (bandToken) {
@@ -587,6 +712,11 @@ export async function watchAndPrepareDrafts({
   const existingTitles = new Set(
     (store.pendingPosts || []).map((p) => String(p.title || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim())
   );
+  const seenEmailBursts = new Set(
+    [...(store.pendingPosts || []), ...(store.feed || [])]
+      .map((p) => p.emailBurstKey)
+      .filter(Boolean)
+  );
   const newDrafts = [];
   const emailResults = [];
 
@@ -620,14 +750,23 @@ export async function watchAndPrepareDrafts({
           (msg.payload?.headers || []).map((h) => [h.name.toLowerCase(), h.value])
         );
         const subject = headers.subject || "Mission Church Announcement";
-        if (/\[Mission Church Approval Needed\]/i.test(subject)) continue;
         const parts = flattenGmailParts(msg.payload);
         const htmlPart = parts.find((p) => p.mimeType === "text/html" && p.body?.data);
         const textPart = parts.find((p) => p.mimeType === "text/plain" && p.body?.data);
         const html = htmlPart ? Buffer.from(htmlPart.body.data, "base64url").toString("utf8") : "";
         const plain = textPart ? Buffer.from(textPart.body.data, "base64url").toString("utf8") : "";
 
+        const skipCheck = shouldSkipEmailMessage({
+          from: headers.from || "",
+          subject,
+          plain: plain || msg.snippet || "",
+        });
+        if (skipCheck.skip) continue;
+
         const remoteImageUrl = extractBestImageUrlFromHtml(html);
+        const emailBurstKey = normalizeEmailBurstKey(subject, remoteImageUrl);
+        if (emailBurstKey && seenEmailBursts.has(emailBurstKey)) continue;
+        if (emailBurstKey) seenEmailBursts.add(emailBurstKey);
         const remoteImageData = await fetchRemoteImageAsBase64(remoteImageUrl);
 
         // Check Gmail image attachments if email embeds a flyer/monthly calendar as attachment
@@ -743,6 +882,7 @@ export async function watchAndPrepareDrafts({
             ctaLabel: item.ctaLabel || "Plan to Attend",
             ctaAction: "scroll-visit",
             status: "pending_approval",
+            emailBurstKey,
             createdAt: new Date().toISOString(),
           };
 

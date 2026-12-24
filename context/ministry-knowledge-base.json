@@ -6,7 +6,10 @@
     "publicAdminEmail": "${CHURCH_SENDER_EMAIL} (configured in harness.local.json)",
     "operatorGmailPluginAccount": "${OPERATOR_EMAIL} (configured in harness.local.json)",
     "phone": "(617) 863-6614",
-    "theme2027": "Moving In Obedience: Possessing Our Blessings (Joshua 1:11)"
+    "pastor": "Bishop Malcolm D. Mitchell",
+    "founder": "Apostle Henry A. Moultrie, II",
+    "theme2026": "Moving in Obedience: Possessing Our Blessings (Joshua 1:11)",
+    "theme2027": "TBD (announced by Bishop Malcolm D. Mitchell at Watch Night Service, Dec 31, 2026)"
   },
   "approvalGates": {
     "interactiveSession": {
@@ -255,5 +258,20 @@
     "prayerTeamCount": 26,
     "exportsCompleted": true,
     "neverCommitExportsToGit": true
+  },
+  "homepagePostOrderingPolicy": {
+    "homepageCardCount": 4,
+    "neverDeletePastEventPosts": true,
+    "orderBySoonestUpcomingFirst": true,
+    "evergreenBackfillPostIds": [
+      8516,
+      5653,
+      8799
+    ],
+    "evergreenBackfillTitles": [
+      "2026 Building Fund Pledge",
+      "BAND App!",
+      "Next Steps Class"
+    ]
   }
 }

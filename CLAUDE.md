@@ -4,7 +4,7 @@ This file provides a fast operational entry point for Claude Code and other AI c
 
 ## Architecture at a Glance
 - **Target CMS:** Managed WordPress + Elementor Pro + Modern Events Calendar (MEC).
-- **PHP Sync Bridge (`wordpress-plugin/mission-church-cloud-sync.php`):** Exposes HMAC-SHA256 authenticated endpoints (`/wp-json/mission/v1/publish` and `/backup`) to sideload media and write `wp_posts`, `wp_mec_events`, and `wp_mec_dates` atomically—bypassing managed-host blocks on WP Application Passwords.
+- **PHP Sync Bridge (`wordpress-plugin/mission-church-cloud-sync.php`):** Exposes HMAC-SHA256 authenticated endpoints (`/wp-json/mission/v1/inventory`, `/publish`, and `/backup`) to scan published/draft/scheduled items, sideload media, create/update `wp_posts`, `wp_mec_events`, and `wp_mec_dates` atomically, reorder homepage `postDate`, and flush W3TC caches—bypassing managed-host blocks on WP Application Passwords.
 - **Cloud Run AI Orchestrator (`cloud-orchestrator/`):** Watches Gmail + BAND feeds, classifies items (`recurring_event` | `special_event` | `announcement_post`), redacts lay PII via `sanitizePublicCopy()`, and sends HMAC-signed approval emails.
 - **Sitewide UI Layer (`wordpress-ui/mission-elementor-ui-overhaul.html`):** Single version-controlled CSS/JS overhaul script loaded via Elementor Custom Code.
 - **Context Engineering (`context/`):** Taxonomy rules, machine-readable policy JSON, media catalog index, and 5 ADRs (`ADR-001`–`ADR-005`).
@@ -39,3 +39,4 @@ python3 scripts/wp-media-upload.py --item "/path/to/flyer.jpg|flyer-slug.jpg|Fly
 3. Never commit `harness.local.json`, `.env*`, `reports/mission-church-living-dashboard.html`, `reports/deactivated-plugins-and-drafts-report.html`, `reports/responsive-ui-audit/`, or `__pycache__/`.
 4. Always pass `python3 scripts/verify_public_hygiene.py` before committing.
 5. After `wordpress-ui/` or Elementor layout/header changes, run `npm --prefix scripts/responsive-qa run audit` (72 checks + live/local parity; automated in `.github/workflows/responsive-ui-audit.yml`).
+6. **API & Headless-First, Browser Fallback Only:** Use `/wp-json/mission/v1/*`, `scripts/wp-media-upload.py`, and headless CLIs first (zero browser login; run Playwright QA from one chat at a time to avoid `reports/responsive-ui-audit/` collisions). Fall back to the browser subagent—and prompt the user to sign in via the browser pane if redirected to `/wp-login.php`—only for operations unsupported by the REST bridge (Elementor snippets/visual edits & CSS regeneration, MEC `Advanced` repeating/exception rules, trashing drafts until `wp_trash_post()` is added, plugin updates, and third-party UIs like BAND).

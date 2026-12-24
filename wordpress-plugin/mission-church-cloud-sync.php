@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: Mission Church Cloud Run Auto-Publisher & Sync Bridge
- * Description: Headless HMAC-SHA256 authenticated WordPress REST endpoints (/wp-json/mission/v1/inventory, /wp-json/mission/v1/publish, and /wp-json/mission/v1/backup) deployed via Code Snippets for Cloud Run -> WordPress publishing, updating, media sideloading, and cache flushing.
- * Version: 1.1.0
+ * Description: Headless HMAC-SHA256 authenticated WordPress REST endpoints (/wp-json/mission/v1/inventory, /wp-json/mission/v1/publish, /wp-json/mission/v1/snippets, /wp-json/mission/v1/cache/flush, and /wp-json/mission/v1/backup) deployed via Code Snippets for Cloud Run -> WordPress publishing, updating, trashing/untrashing, MEC repeat/exception management, Elementor Custom Code updates, media sideloading, and full cache flushing.
+ * Version: 1.2.0
  */
 
 if (!defined('ABSPATH')) {
@@ -49,6 +49,27 @@ add_action('rest_api_init', function () {
             return current_user_can('edit_posts') || mission_verify_sig($r);
         },
         'callback' => 'mission_cloud_publish_cb',
+    ));
+    register_rest_route('mission/v1', '/snippets', array(
+        'methods' => 'GET',
+        'permission_callback' => function ($r) {
+            return current_user_can('manage_options') || mission_verify_sig($r);
+        },
+        'callback' => 'mission_cloud_snippets_get_cb',
+    ));
+    register_rest_route('mission/v1', '/snippets', array(
+        'methods' => 'POST',
+        'permission_callback' => function ($r) {
+            return current_user_can('manage_options') || mission_verify_sig($r);
+        },
+        'callback' => 'mission_cloud_snippets_update_cb',
+    ));
+    register_rest_route('mission/v1', '/cache/flush', array(
+        'methods' => 'POST',
+        'permission_callback' => function ($r) {
+            return current_user_can('edit_posts') || mission_verify_sig($r);
+        },
+        'callback' => 'mission_cloud_cache_flush_cb',
     ));
     register_rest_route('mission/v1', '/backup', array(
         'methods' => 'GET',
@@ -178,6 +199,162 @@ function mission_sync_mec_schedule($eid, $sd, $ed, $start_time, $end_time) {
     }
 }
 
+function mission_flush_all_caches() {
+    $w3tc_flushed = false;
+    $elementor_cleared = false;
+    $object_cache_flushed = false;
+
+    if (function_exists('w3tc_flush_all')) {
+        w3tc_flush_all();
+        $w3tc_flushed = true;
+    }
+    if (
+        class_exists('\Elementor\Plugin') &&
+        isset(\Elementor\Plugin::$instance->files_manager) &&
+        method_exists(\Elementor\Plugin::$instance->files_manager, 'clear_cache')
+    ) {
+        \Elementor\Plugin::$instance->files_manager->clear_cache();
+        $elementor_cleared = true;
+    }
+    if (function_exists('wp_cache_flush')) {
+        wp_cache_flush();
+        $object_cache_flushed = true;
+    }
+
+    return array(
+        'w3tcFlushed' => $w3tc_flushed,
+        'elementorCacheCleared' => $elementor_cleared,
+        'objectCacheFlushed' => $object_cache_flushed,
+    );
+}
+
+function mission_normalize_date_list($raw) {
+    $items = is_array($raw) ? $raw : explode(',', (string) $raw);
+    $clean = array();
+    foreach ($items as $item) {
+        $d = trim((string) $item);
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) && !in_array($d, $clean, true)) {
+            $clean[] = $d;
+        }
+    }
+    sort($clean);
+    return $clean;
+}
+
+function mission_normalize_advanced_days($raw) {
+    $items = is_array($raw) ? $raw : explode(',', (string) $raw);
+    $clean = array();
+    foreach ($items as $item) {
+        $v = trim((string) $item);
+        if (preg_match('/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat)\.[1-5l]$/i', $v)) {
+            $parts = explode('.', $v);
+            $norm = ucfirst(strtolower($parts[0])) . '.' . strtolower($parts[1]);
+            if (!in_array($norm, $clean, true)) {
+                $clean[] = $norm;
+            }
+        }
+    }
+    return $clean;
+}
+
+function mission_cloud_cache_flush_cb() {
+    return new WP_REST_Response(array(
+        'ok' => true,
+        'action' => 'flush_cache',
+        'caches' => mission_flush_all_caches(),
+    ), 200);
+}
+
+function mission_cloud_snippets_get_cb($req) {
+    $filter_id = (int) ($req->get_param('id') ?: 0);
+    $args = array(
+        'post_type' => 'elementor_snippet',
+        'post_status' => array('publish', 'draft', 'private', 'pending'),
+        'posts_per_page' => 50,
+        'orderby' => 'ID',
+        'order' => 'ASC',
+    );
+    if ($filter_id > 0) {
+        $args['post__in'] = array($filter_id);
+    }
+    $items = get_posts($args);
+    $out = array();
+    foreach ($items as $p) {
+        $code = (string) $p->post_content;
+        $out[] = array(
+            'id' => (int) $p->ID,
+            'title' => (string) $p->post_title,
+            'status' => (string) $p->post_status,
+            'modified' => (string) $p->post_modified,
+            'location' => (string) get_post_meta($p->ID, '_elementor_location', true),
+            'priority' => (string) get_post_meta($p->ID, '_elementor_priority', true),
+            'code' => $code,
+            'length' => strlen($code),
+            'sha256' => hash('sha256', $code),
+        );
+    }
+    return new WP_REST_Response(array(
+        'ok' => true,
+        'count' => count($out),
+        'snippets' => $out,
+    ), 200);
+}
+
+function mission_cloud_snippets_update_cb($req) {
+    $d = $req->get_json_params() ?: array();
+    $snippet_id = isset($d['snippetId']) ? (int) $d['snippetId'] : 0;
+    if ($snippet_id <= 0 || get_post_type($snippet_id) !== 'elementor_snippet') {
+        return new WP_REST_Response(array('error' => 'Invalid snippetId'), 404);
+    }
+    if (!array_key_exists('code', $d) || !is_string($d['code'])) {
+        return new WP_REST_Response(array('error' => 'String field "code" is required'), 400);
+    }
+
+    $code = $d['code'];
+    $uargs = array(
+        'ID' => $snippet_id,
+        'post_content' => wp_slash($code),
+    );
+    if (array_key_exists('title', $d) && trim((string) $d['title']) !== '') {
+        $uargs['post_title'] = sanitize_text_field($d['title']);
+    }
+
+    // Preserve raw <style> and <script> tags inside Elementor Custom Code snippets
+    $has_kses = function_exists('kses_remove_filters') && function_exists('kses_init_filters');
+    if ($has_kses) {
+        kses_remove_filters();
+    }
+    try {
+        $updated = wp_update_post($uargs, true);
+    } finally {
+        if ($has_kses) {
+            kses_init_filters();
+        }
+    }
+
+    if (is_wp_error($updated)) {
+        return new WP_REST_Response(array('error' => $updated->get_error_message()), 500);
+    }
+
+    $p = get_post($snippet_id);
+    $saved_code = $p ? (string) $p->post_content : '';
+    $flush = !array_key_exists('flushCache', $d) || (bool) $d['flushCache'];
+    $caches = $flush ? mission_flush_all_caches() : null;
+
+    return new WP_REST_Response(array(
+        'ok' => true,
+        'snippet' => array(
+            'id' => (int) $snippet_id,
+            'title' => $p ? (string) $p->post_title : '',
+            'status' => $p ? (string) $p->post_status : '',
+            'length' => strlen($saved_code),
+            'sha256' => hash('sha256', $saved_code),
+            'modified' => $p ? (string) $p->post_modified : '',
+        ),
+        'caches' => $caches,
+    ), 200);
+}
+
 function mission_cloud_inventory_cb($req) {
     $per_page = max(1, min(100, (int) ($req->get_param('per_page') ?: 30)));
     $allowed = array('publish', 'draft', 'future', 'pending', 'private');
@@ -221,6 +398,11 @@ function mission_cloud_inventory_cb($req) {
                     'endHour' => (string) get_post_meta($p->ID, 'mec_end_time_hour', true),
                     'endMinutes' => (string) get_post_meta($p->ID, 'mec_end_time_minutes', true),
                     'endAmpm' => (string) get_post_meta($p->ID, 'mec_end_time_ampm', true),
+                    'repeatStatus' => (string) get_post_meta($p->ID, 'mec_repeat_status', true),
+                    'repeatType' => (string) get_post_meta($p->ID, 'mec_repeat_type', true),
+                    'advancedDays' => get_post_meta($p->ID, 'mec_advanced_days', true) ?: array(),
+                    'notInDays' => (string) get_post_meta($p->ID, 'mec_not_in_days', true),
+                    'inDays' => (string) get_post_meta($p->ID, 'mec_in_days', true),
                 );
             }
             $out[] = $row;
@@ -237,8 +419,54 @@ function mission_cloud_inventory_cb($req) {
 
 function mission_cloud_publish_cb($req) {
     $d = $req->get_json_params() ?: array();
+    $action = strtolower(trim((string) ($d['action'] ?? '')));
     $post_id = isset($d['postId']) ? (int) $d['postId'] : 0;
     $event_id = isset($d['eventId']) ? (int) $d['eventId'] : 0;
+
+    if ($action === 'flush_cache') {
+        $caches = mission_flush_all_caches();
+        return new WP_REST_Response(array(
+            'ok' => true,
+            'action' => 'flush_cache',
+            'cacheFlushed' => !empty($caches['w3tcFlushed']),
+            'caches' => $caches,
+        ), 200);
+    }
+
+    if ($action === 'trash' || ($d['status'] ?? '') === 'trash' || $action === 'untrash') {
+        $is_untrash = ($action === 'untrash');
+        if ($post_id <= 0 && $event_id <= 0) {
+            return new WP_REST_Response(array('error' => 'postId or eventId required for trash/untrash'), 400);
+        }
+        $out = array('ok' => true, 'action' => $is_untrash ? 'untrash' : 'trash');
+        if ($post_id > 0) {
+            if (get_post_type($post_id) !== 'post') {
+                return new WP_REST_Response(array('error' => 'Invalid postId'), 404);
+            }
+            $r = $is_untrash ? wp_untrash_post($post_id) : wp_trash_post($post_id);
+            $out['post'] = array(
+                'id' => $post_id,
+                'ok' => (bool) $r,
+                'status' => get_post_status($post_id),
+            );
+        }
+        if ($event_id > 0) {
+            if (get_post_type($event_id) !== 'mec-events') {
+                return new WP_REST_Response(array('error' => 'Invalid eventId'), 404);
+            }
+            $r = $is_untrash ? wp_untrash_post($event_id) : wp_trash_post($event_id);
+            $out['event'] = array(
+                'id' => $event_id,
+                'ok' => (bool) $r,
+                'status' => get_post_status($event_id),
+            );
+        }
+        $caches = mission_flush_all_caches();
+        $out['cacheFlushed'] = !empty($caches['w3tcFlushed']);
+        $out['caches'] = $caches;
+        return new WP_REST_Response($out, 200);
+    }
+
     $create_post = isset($d['createPost']) ? (bool) $d['createPost'] : ($post_id > 0 || $event_id <= 0);
     $create_event = isset($d['createMecEvent']) ? (bool) $d['createMecEvent'] : ($event_id > 0 || $post_id <= 0);
     $has_title = array_key_exists('title', $d) && trim((string) $d['title']) !== '';
@@ -360,11 +588,59 @@ function mission_cloud_publish_cb($req) {
                 $en_time = $d['endTime'] ?? mission_existing_mec_time($event_id, 'end', 14);
                 mission_sync_mec_schedule($event_id, $sd, $ed, $st_time, $en_time);
             }
+
+            $repeat_updated = false;
+            global $wpdb;
+            $t1 = $wpdb->prefix . 'mec_events';
+            $has_t1 = ($wpdb->get_var("SHOW TABLES LIKE '{$t1}'") === $t1);
+
+            if (array_key_exists('notInDays', $d)) {
+                $dates = mission_normalize_date_list($d['notInDays']);
+                $dates_str = implode(',', $dates);
+                update_post_meta($event_id, 'mec_not_in_days', $dates_str);
+                if ($has_t1) {
+                    $cols = $wpdb->get_col("SHOW COLUMNS FROM {$t1}", 0);
+                    if (is_array($cols) && in_array('not_in_days', $cols, true)) {
+                        $wpdb->update($t1, array('not_in_days' => $dates_str), array('post_id' => $event_id));
+                    }
+                }
+                $repeat_updated = true;
+            }
+            if (array_key_exists('advancedDays', $d)) {
+                $adv_days = mission_normalize_advanced_days($d['advancedDays']);
+                update_post_meta($event_id, 'mec_advanced_days', $adv_days);
+                update_post_meta($event_id, 'mec_repeat_status', 1);
+                update_post_meta($event_id, 'mec_repeat_type', 'advanced');
+                if ($has_t1) {
+                    $cols = $wpdb->get_col("SHOW COLUMNS FROM {$t1}", 0);
+                    $upd = array();
+                    if (is_array($cols) && in_array('repeat', $cols, true)) {
+                        $upd['repeat'] = 'advanced';
+                    }
+                    if (is_array($cols) && in_array('days', $cols, true)) {
+                        $upd['days'] = implode(',', $adv_days);
+                    }
+                    if (!empty($upd)) {
+                        $wpdb->update($t1, $upd, array('post_id' => $event_id));
+                    }
+                }
+                $repeat_updated = true;
+            }
+            if ($repeat_updated && class_exists('MEC') && has_action('mec_save_event_data')) {
+                do_action('mec_save_event_data', $event_id, array());
+            }
+
             $res['event'] = array(
                 'id' => $event_id,
                 'updated' => true,
                 'status' => get_post_status($event_id),
                 'startDate' => (string) get_post_meta($event_id, 'mec_start_date', true) ?: $sd,
+                'mec' => array(
+                    'repeatStatus' => (string) get_post_meta($event_id, 'mec_repeat_status', true),
+                    'repeatType' => (string) get_post_meta($event_id, 'mec_repeat_type', true),
+                    'advancedDays' => get_post_meta($event_id, 'mec_advanced_days', true) ?: array(),
+                    'notInDays' => (string) get_post_meta($event_id, 'mec_not_in_days', true),
+                ),
                 'link' => get_permalink($event_id),
                 'editUrl' => admin_url("post.php?post={$event_id}&action=edit"),
             );
@@ -398,10 +674,9 @@ function mission_cloud_publish_cb($req) {
         }
     }
 
-    if (function_exists('w3tc_flush_all')) {
-        w3tc_flush_all();
-        $res['cacheFlushed'] = true;
-    }
+    $caches = mission_flush_all_caches();
+    $res['cacheFlushed'] = !empty($caches['w3tcFlushed']);
+    $res['caches'] = $caches;
     return new WP_REST_Response($res, 200);
 }
 
