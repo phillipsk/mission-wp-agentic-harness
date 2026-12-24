@@ -59,7 +59,7 @@ Instead of fine-tuning a model or relying on ad-hoc chat prompts, agents load fi
 
 ## 4. Standard Execution Loop
 
-1. **Orient:** Read `context/README.md`, `context/event-taxonomy-and-rules.md`, `context/ministry-knowledge-base.json`, and relevant `context/ADRs/ADR-*.md`. Load `harness.local.json` (if present) for live endpoints and account IDs.
+1. **Orient:** Read `context/README.md`, `context/rolling-backlog.md`, `context/event-taxonomy-and-rules.md`, `context/ministry-knowledge-base.json`, and relevant `context/ADRs/ADR-*.md`. Load `harness.local.json` (if present) for live endpoints and account IDs.
 2. **Media Reuse First:** Search `context/media-asset-catalog.json` (`$0.00` existing WordPress Media Library or curated assets) before creating new visuals.
 3. **Upload Visually Approved Flyers:** Use the zero-prompt HMAC media sideloader:
    ```bash

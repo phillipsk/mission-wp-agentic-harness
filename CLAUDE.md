@@ -7,7 +7,7 @@ This file provides a fast operational entry point for Claude Code and other AI c
 - **PHP Sync Bridge (`wordpress-plugin/mission-church-cloud-sync.php`):** Exposes HMAC-SHA256 authenticated endpoints (`/wp-json/mission/v1/inventory`, `/publish`, and `/backup`) to scan published/draft/scheduled items, sideload media, create/update `wp_posts`, `wp_mec_events`, and `wp_mec_dates` atomically, reorder homepage `postDate`, and flush W3TC caches—bypassing managed-host blocks on WP Application Passwords.
 - **Cloud Run AI Orchestrator (`cloud-orchestrator/`):** Watches Gmail + BAND feeds, classifies items (`recurring_event` | `special_event` | `announcement_post`), redacts lay PII via `sanitizePublicCopy()`, and sends HMAC-signed approval emails.
 - **Sitewide UI Layer (`wordpress-ui/mission-elementor-ui-overhaul.html`):** Single version-controlled CSS/JS overhaul script loaded via Elementor Custom Code.
-- **Context Engineering (`context/`):** Taxonomy rules, machine-readable policy JSON, media catalog index, and 5 ADRs (`ADR-001`–`ADR-005`).
+- **Context Engineering (`context/`):** Rolling project backlog (`context/rolling-backlog.md`), taxonomy rules, machine-readable policy JSON, media catalog index, and 5 ADRs (`ADR-001`–`ADR-005`).
 
 ## Config & Secrets (Public Repo Hygiene)
 - Private operational settings (operator email, GCP project/bucket IDs, BAND group ID, Cloud Run URL, private room links) live **only** in gitignored `harness.local.json` (template: `harness.config.example.json`) or environment variables, and are backed up in private GCS (`gs://<GCS_MEDIA_BUCKET>/config/harness.local.json`).

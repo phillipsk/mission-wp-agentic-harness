@@ -23,6 +23,7 @@ You do **not** need to train a custom AI model from scratch (which goes stale im
 ```text
 context/
 ├── README.md                                        # Terminology guide & reading order for new sessions
+├── rolling-backlog.md                               # Single live backlog of open follow-ups, audits & housekeeping
 ├── event-taxonomy-and-rules.md                      # Detailed WordPress/MEC editorial, calendar, Zoom & privacy policy rules
 ├── ministry-knowledge-base.json                     # Machine-readable JSON consumed by agents & Cloud Run triage prompts
 ├── media-asset-catalog.json                         # Searchable index of WP Media Archive, curated Downloads & placeholders in GCS
