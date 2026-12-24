@@ -74,6 +74,7 @@ Instead of fine-tuning a model or relying on ad-hoc chat prompts, agents load fi
 5. **Verify Before Commit:**
    ```bash
    python3 scripts/verify_public_hygiene.py
-   node --check cloud-orchestrator/sync-pipeline.js cloud-orchestrator/wordpress-publisher.js
+   node --check cloud-orchestrator/dedup-engine.js cloud-orchestrator/sync-pipeline.js cloud-orchestrator/wordpress-publisher.js
+   node scripts/test-dedup-engine.mjs
    python3 -m py_compile scripts/wp-media-upload.py scripts/verify_public_hygiene.py
    ```

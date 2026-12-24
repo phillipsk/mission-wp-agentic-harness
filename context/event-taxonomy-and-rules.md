@@ -51,13 +51,25 @@ Every WordPress event, post, flyer, or calendar reconciliation across **Gmail (`
 
 ---
 
-## 5. Homepage Post Ordering & Evergreen Backfill Rule
+## 5. Homepage Post Ordering, Auto-Expiration & Evergreen Backfill Rule
 
 - **Never Delete Past Event Posts:** Keep completed event posts (`post`) published in the WordPress archive rather than deleting or trashing them.
+- **Auto-Expire Date-Specific Posts (`expiresAt`):** Set `expiresAt` (`mission_expires_at` meta via `POST /wp-json/mission/v1/publish`) to the **day after the event (`YYYY-MM-DD`, ET)**. Bridge `v1.2.0` hides expired posts from the public Homepage post grid automatically at midnight ET (and triggers an hourly cache check flush) while leaving blog archives & direct permalinks HTTP 200. Evergreen backfill posts carry **no** `expiresAt`.
 - **Upcoming Priority First (4 Homepage Cards):** Order the 4 Homepage Post cards so the **soonest upcoming event** always sits in slot `#1` (via newest `post_date`).
 - **Evergreen Backfill:** When fewer than 4 upcoming events are published, backfill the remaining slots (up to the last 3 cards) with generic evergreen church posts:
   - *2026 Building Fund Pledge* (`#8516`, flyer `#8519`)
   - *BAND App!* (`#5653`, flyer `#8784`)
   - *Next Steps Class* (`#8799`, flyer `#8783`)
   - *Do NOT create standalone Covenant Partner homepage posts* (kept inside MEC `#3187` per Section 2).
-- **Scheduled-Post Ordering Check:** When scheduled future posts auto-publish (e.g., `#9022` on Dec 26, `#8997` on Dec 28), review/adjust `post_date` so an earlier upcoming event (like Dec 31 Watch Night `#8914`) remains in slot `#1` until it passes.
+- **Scheduled-Post Ordering:** Scheduled future posts (e.g., `#9022` on Dec 26, `#8997` on Dec 28) naturally sort above earlier events until expired/passed; adjust `post_date` only if needed to highlight an imminent event.
+
+
+---
+
+## 6. Lossless `Private` Archival Policy & Master Dispatch Deduplication Gate
+
+- **Lossless Archival (Prefer `private` Over Trash):** Retain completed historical events, superseded announcements, and expired recurring MEC entries for prior reference by setting WordPress status to **`private`** rather than trashing/deleting (keeps them out of public pages, feeds, calendar, and search while preserved in WP Admin). Only trash clearly erroneous/empty duplicate drafts.
+- **Zero-Token Pre-AI Deduplication Engine (`dedup-engine.js`):**
+  - **Stage 1 (Pre-AI, `0` Gemini tokens):** Blocks internal never-publish meetings, BAND recap digests/late reminders, approval self-loops, routine recurring weekly reminders (unless cancellation/reschedule/weather override keywords appear), and repeated Constant Contact flyers, attached image hashes, normalized body fingerprints, or normalized subjects seen within the `21`-day cooldown window (`DEDUP_COOLDOWN_DAYS`).
+  - **Stage 2 (Semantic Master Table Gate, before image gen & approval email):** Matches against `event_dispatch_registry` (`dispatchRegistry`) by canonical event key (`title::YYYY-MM-DD`) and token similarity across ALL statuses (`pending_approval`, `emailed`, `approved_feed`, `published_wp`, `staged_wp_draft`, `approved_for_wp`, `rejected`). Blocks repeats with identical material facts (`startDate`, `startTime`, `endTime`, `location`, `zoomUrl`), while allowing genuine changes through tagged `[UPDATE]`.
+  - Admin visibility: inspect live counters (`skippedPreAi`, `skippedPostAi`, `skippedRoutinePreAi`, `skippedInternalPreAi`, `materialUpdatesAllowed`, `estimatedTokensSaved`, `recentSkipped`) via `GET /api/admin/dispatch-registry`.

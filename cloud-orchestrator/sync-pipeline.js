@@ -3,6 +3,14 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { claimSourceId } from "./firestore-store.js";
+import {
+  checkPostAiDuplicate,
+  checkPreAiDuplicate,
+  ensureDedupStats,
+  isRoutineRecurringPreAi,
+  recordDuplicateHit,
+  upsertRegistryEntry,
+} from "./dedup-engine.js";
 import { resolveGeminiApiKey } from "./gemini-concierge.js";
 import {
   parseMonthlyCalendarOrEmail,
@@ -704,21 +712,29 @@ export async function watchAndPrepareDrafts({
 }) {
   const apiKey = resolveGeminiApiKey();
   const token = await fetchGmailTokenIfConfigured();
-  const processed = new Set(store.processedSourceIds || []);
+  if (!Array.isArray(store.processedSourceIds)) store.processedSourceIds = [];
+  if (!Array.isArray(store.pendingPosts)) store.pendingPosts = [];
+  if (!Array.isArray(store.dispatchRegistry)) store.dispatchRegistry = [];
+  if (!store.syncState || typeof store.syncState !== "object") store.syncState = {};
+  store.syncState.dedupStats = ensureDedupStats(store.syncState.dedupStats);
+  const dedupStats = store.syncState.dedupStats;
+
+  const processed = new Set(store.processedSourceIds);
   const existingKeys = new Set([
-    ...(store.pendingPosts || []).map((p) => normalizeEventDedupKey(p.title, p.startDate, p.dateDisplay)),
+    ...store.pendingPosts.map((p) => normalizeEventDedupKey(p.title, p.startDate, p.dateDisplay)),
     ...(store.feed || []).map((p) => normalizeEventDedupKey(p.title, p.startDate, p.dateDisplay)),
   ]);
   const existingTitles = new Set(
-    (store.pendingPosts || []).map((p) => String(p.title || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim())
+    store.pendingPosts.map((p) => String(p.title || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim())
   );
   const seenEmailBursts = new Set(
-    [...(store.pendingPosts || []), ...(store.feed || [])]
+    [...store.pendingPosts, ...(store.feed || [])]
       .map((p) => p.emailBurstKey)
       .filter(Boolean)
   );
   const newDrafts = [];
   const emailResults = [];
+  const skippedThisRun = [];
 
   // 1. Check recent Mission Church emails in Gmail
   if (token) {
@@ -756,17 +772,51 @@ export async function watchAndPrepareDrafts({
         const html = htmlPart ? Buffer.from(htmlPart.body.data, "base64url").toString("utf8") : "";
         const plain = textPart ? Buffer.from(textPart.body.data, "base64url").toString("utf8") : "";
 
+        // Stage 1a: Skip internal never-publish docs, approval loops, BAND digests/late reminders (0 AI tokens)
         const skipCheck = shouldSkipEmailMessage({
           from: headers.from || "",
           subject,
           plain: plain || msg.snippet || "",
         });
-        if (skipCheck.skip) continue;
+        if (skipCheck.skip) {
+          recordDuplicateHit(store.dispatchRegistry, dedupStats, {
+            sourceId,
+            subject,
+            stage: "pre_ai",
+            reason: skipCheck.reason,
+          });
+          skippedThisRun.push({ sourceId, subject, stage: "pre_ai", reason: skipCheck.reason });
+          continue;
+        }
+
+        // Stage 1b: Skip routine recurring weekly reminders with no material override keywords (0 AI tokens)
+        const routineCheck = isRoutineRecurringPreAi({
+          subject,
+          bodyText: plain || msg.snippet || "",
+        });
+        if (routineCheck.skip) {
+          recordDuplicateHit(store.dispatchRegistry, dedupStats, {
+            sourceId,
+            subject,
+            stage: "pre_ai",
+            reason: routineCheck.reason,
+          });
+          skippedThisRun.push({ sourceId, subject, stage: "pre_ai", reason: routineCheck.reason });
+          continue;
+        }
 
         const remoteImageUrl = extractBestImageUrlFromHtml(html);
         const emailBurstKey = normalizeEmailBurstKey(subject, remoteImageUrl);
-        if (emailBurstKey && seenEmailBursts.has(emailBurstKey)) continue;
-        if (emailBurstKey) seenEmailBursts.add(emailBurstKey);
+        if (emailBurstKey && seenEmailBursts.has(emailBurstKey)) {
+          recordDuplicateHit(store.dispatchRegistry, dedupStats, {
+            sourceId,
+            subject,
+            stage: "pre_ai",
+            reason: "duplicate-burst-pre-ai",
+          });
+          skippedThisRun.push({ sourceId, subject, stage: "pre_ai", reason: "duplicate-burst-pre-ai" });
+          continue;
+        }
         const remoteImageData = await fetchRemoteImageAsBase64(remoteImageUrl);
 
         // Check Gmail image attachments if email embeds a flyer/monthly calendar as attachment
@@ -793,6 +843,33 @@ export async function watchAndPrepareDrafts({
         }
 
         const effectiveImageData = remoteImageData || attachmentImg;
+
+        // Stage 1c: Zero-token Pre-AI Master Registry duplicate check (flyer / body / subject fingerprint)
+        const preAiCheck = checkPreAiDuplicate(store.dispatchRegistry, {
+          subject,
+          plain: plain || msg.snippet || "",
+          html,
+          remoteImageUrl,
+          imageBase64: effectiveImageData?.base64 || "",
+        });
+        if (preAiCheck.isDuplicate) {
+          recordDuplicateHit(store.dispatchRegistry, dedupStats, {
+            matchedEntry: preAiCheck.matchedEntry,
+            sourceId,
+            subject,
+            stage: "pre_ai",
+            reason: preAiCheck.reason,
+          });
+          skippedThisRun.push({
+            sourceId,
+            subject,
+            stage: "pre_ai",
+            reason: preAiCheck.reason,
+            matchedId: preAiCheck.matchedEntry?.id || "",
+          });
+          continue;
+        }
+        if (emailBurstKey) seenEmailBursts.add(emailBurstKey);
         const calendarCheck = await parseMonthlyCalendarOrEmail({
           subject,
           bodyText: `${plain || msg.snippet || ""}\nFrom: ${headers.from || ""}\nDate: ${headers.date || ""}`,
@@ -833,22 +910,55 @@ export async function watchAndPrepareDrafts({
           const item = parsedItems[idx];
           const normTitle = String(item.title || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
           const dedupKey = normalizeEventDedupKey(item.title, item.startDate, item.dateDisplay);
-          if ((dedupKey && existingKeys.has(dedupKey)) || (normTitle && existingTitles.has(normTitle))) {
+
+          // Stage 2: Semantic Master Distribution Registry gate (BEFORE image generation & approval email)
+          const postCheck = checkPostAiDuplicate(store.dispatchRegistry, item, {
+            hasOverride: preAiCheck.hasOverride,
+          });
+          if (postCheck.isDuplicate) {
+            recordDuplicateHit(store.dispatchRegistry, dedupStats, {
+              matchedEntry: postCheck.matchedEntry,
+              sourceId,
+              subject: item.title || subject,
+              stage: "post_ai",
+              reason: postCheck.reason,
+              estimatedTokensSaved: 1000,
+            });
+            skippedThisRun.push({
+              sourceId,
+              subject: item.title || subject,
+              stage: "post_ai",
+              reason: postCheck.reason,
+              matchedId: postCheck.matchedEntry?.id || "",
+            });
+            continue;
+          }
+
+          if (!postCheck.isMaterialUpdate && ((dedupKey && existingKeys.has(dedupKey)) || (normTitle && existingTitles.has(normTitle)))) {
             continue;
           }
           if (dedupKey) existingKeys.add(dedupKey);
           if (normTitle) existingTitles.add(normTitle);
+
+          const isUpdate = Boolean(postCheck.isMaterialUpdate);
+          if (isUpdate) {
+            dedupStats.materialUpdatesAllowed += 1;
+          }
           const suffix = parsedItems.length > 1 ? `-${idx + 1}` : "";
           const draftId = `draft-gmail-${ref.id}${suffix}`;
           const contentType = item.contentType === "announcement_post" ? "announcement_post" : "special_event";
           const targetTypes = resolveTargetTypesForDraft({ contentType, targetTypes: item.targetTypes });
           const origImgUrl = remoteImageUrl || "/assets/photos/00_cover_sanctuary_worship_1920x1080.jpg";
+          const baseTitle = String(item.title || "").trim();
+          const finalTitle = isUpdate && !/^\[UPDATE\]/i.test(baseTitle) ? `[UPDATE] ${baseTitle}` : baseTitle;
+          const baseBadge = item.badge || (calendarCheck.isMonthlyCalendar ? "CALENDAR EVENT" : "EMAIL UPDATE");
+          const finalBadge = isUpdate && !/UPDATE/i.test(baseBadge) ? `UPDATE · ${baseBadge}` : baseBadge;
           const dualImages = await prepareDualEventImages({
             draftId,
-            title: item.title,
+            title: finalTitle,
             dateDisplay: item.dateDisplay || headers.date || "Upcoming Event",
             location: item.location || "130 Highland Ave, Somerville, MA",
-            badge: item.badge || (calendarCheck.isMonthlyCalendar ? "CALENDAR EVENT" : "EMAIL UPDATE"),
+            badge: finalBadge,
             originalImageUrl: origImgUrl,
             originalImageBase64: effectiveImageData?.base64 || "",
             originalImageMimeType: effectiveImageData?.mimeType || "image/jpeg",
@@ -864,9 +974,9 @@ export async function watchAndPrepareDrafts({
               : "Gmail Watch · Mission Church",
             contentType,
             targetTypes,
-            badge: item.badge || "CHURCH UPDATE",
+            badge: finalBadge,
             category: item.category || "Upcoming Events",
-            title: item.title,
+            title: finalTitle,
             dateDisplay: item.dateDisplay || "Check Church Calendar",
             location: item.location || "Mission Church · 130 Highland Ave, Somerville, MA",
             speaker: item.speaker || "",
@@ -883,6 +993,7 @@ export async function watchAndPrepareDrafts({
             ctaAction: "scroll-visit",
             status: "pending_approval",
             emailBurstKey,
+            ...(isUpdate ? { priorRegistryId: postCheck.matchedEntry?.id || "", updateReason: postCheck.reason } : {}),
             createdAt: new Date().toISOString(),
           };
 
@@ -891,6 +1002,27 @@ export async function watchAndPrepareDrafts({
             draft.emailStatus = emailRes.sent ? "emailed" : emailRes.reason;
             emailResults.push({ draftId: draft.id, ...emailRes });
           }
+
+          upsertRegistryEntry(store.dispatchRegistry, {
+            id: `reg-${draft.id}`,
+            draftId: draft.id,
+            sourceId,
+            title: baseTitle,
+            startDate: draft.startDate,
+            startTime: draft.startTime,
+            endTime: draft.endTime,
+            dateDisplay: draft.dateDisplay,
+            location: draft.location,
+            zoomUrl: draft.zoomUrl,
+            canonicalEventKey: postCheck.canonicalEventKey,
+            materialFactsHash: postCheck.materialFactsHash,
+            flyerKey: preAiCheck.fingerprints.flyerKey,
+            bodyHash: preAiCheck.fingerprints.bodyHash,
+            subjectKey: preAiCheck.fingerprints.subjectKey,
+            emailBurstKey,
+            decisionStatus: draft.emailStatus === "emailed" ? "emailed" : "pending_approval",
+            lastDistributedAt: new Date().toISOString(),
+          });
 
           store.pendingPosts.unshift(draft);
           newDrafts.push(draft);
@@ -961,7 +1093,16 @@ export async function watchAndPrepareDrafts({
     }
   }
 
-  return { newDrafts, emailResults };
+  return {
+    newDrafts,
+    emailResults,
+    dedupReport: {
+      skippedThisRunCount: skippedThisRun.length,
+      skippedThisRun,
+      stats: dedupStats,
+      registryCount: store.dispatchRegistry.length,
+    },
+  };
 }
 
 export async function ingestExternalBandPosts({
