@@ -265,6 +265,83 @@ function mission_cloud_cache_flush_cb() {
     ), 200);
 }
 
+/**
+ * Auto-hide expired date-specific posts from the public Homepage post grid
+ * while keeping them published (HTTP 200) in the blog archive & permalinks.
+ * Evergreen posts with no `mission_expires_at` meta always remain eligible.
+ */
+function mission_filter_expired_homepage_posts($query) {
+    if (is_admin() || !is_front_page()) {
+        return;
+    }
+    $pt = $query->get('post_type');
+    $is_post_query = ($pt === 'post' || (is_array($pt) && $pt === array('post')));
+    if (!$is_post_query) {
+        return;
+    }
+
+    $today = function_exists('wp_date') ? wp_date('Y-m-d') : current_time('Y-m-d');
+    $expiry_clause = array(
+        'relation' => 'OR',
+        array(
+            'key' => 'mission_expires_at',
+            'compare' => 'NOT EXISTS',
+        ),
+        array(
+            'key' => 'mission_expires_at',
+            'value' => '',
+            'compare' => '=',
+        ),
+        array(
+            'key' => 'mission_expires_at',
+            'value' => $today,
+            'compare' => '>',
+            'type' => 'DATE',
+        ),
+    );
+
+    $existing = $query->get('meta_query');
+    if (is_array($existing) && !empty($existing)) {
+        $query->set('meta_query', array('relation' => 'AND', $existing, $expiry_clause));
+    } else {
+        $query->set('meta_query', $expiry_clause);
+    }
+}
+add_action('pre_get_posts', 'mission_filter_expired_homepage_posts', 20);
+
+function mission_schedule_expiry_cron() {
+    if (!wp_next_scheduled('mission_daily_expiry_cache_check')) {
+        wp_schedule_event(time() + 300, 'hourly', 'mission_daily_expiry_cache_check');
+    }
+}
+add_action('init', 'mission_schedule_expiry_cron');
+
+function mission_check_expired_posts_cache_flush() {
+    $today = function_exists('wp_date') ? wp_date('Y-m-d') : current_time('Y-m-d');
+    if (get_option('mission_last_expiry_flush_date') === $today) {
+        return;
+    }
+    $matches = get_posts(array(
+        'post_type' => 'post',
+        'post_status' => 'publish',
+        'posts_per_page' => 1,
+        'fields' => 'ids',
+        'meta_query' => array(
+            array(
+                'key' => 'mission_expires_at',
+                'value' => $today,
+                'compare' => '=',
+                'type' => 'DATE',
+            ),
+        ),
+    ));
+    if (!empty($matches)) {
+        mission_flush_all_caches();
+        update_option('mission_last_expiry_flush_date', $today, false);
+    }
+}
+add_action('mission_daily_expiry_cache_check', 'mission_check_expired_posts_cache_flush');
+
 function mission_cloud_snippets_get_cb($req) {
     $filter_id = (int) ($req->get_param('id') ?: 0);
     $args = array(
@@ -280,7 +357,10 @@ function mission_cloud_snippets_get_cb($req) {
     $items = get_posts($args);
     $out = array();
     foreach ($items as $p) {
-        $code = (string) $p->post_content;
+        $meta_code = (string) get_post_meta($p->ID, '_elementor_code', true);
+        $content_code = (string) $p->post_content;
+        $storage = ($meta_code !== '' || $content_code === '') ? '_elementor_code' : 'post_content';
+        $code = $storage === '_elementor_code' ? $meta_code : $content_code;
         $out[] = array(
             'id' => (int) $p->ID,
             'title' => (string) $p->post_title,
@@ -288,6 +368,7 @@ function mission_cloud_snippets_get_cb($req) {
             'modified' => (string) $p->post_modified,
             'location' => (string) get_post_meta($p->ID, '_elementor_location', true),
             'priority' => (string) get_post_meta($p->ID, '_elementor_priority', true),
+            'storage' => $storage,
             'code' => $code,
             'length' => strlen($code),
             'sha256' => hash('sha256', $code),
@@ -311,13 +392,9 @@ function mission_cloud_snippets_update_cb($req) {
     }
 
     $code = $d['code'];
-    $uargs = array(
-        'ID' => $snippet_id,
-        'post_content' => wp_slash($code),
-    );
-    if (array_key_exists('title', $d) && trim((string) $d['title']) !== '') {
-        $uargs['post_title'] = sanitize_text_field($d['title']);
-    }
+    $existing_meta = (string) get_post_meta($snippet_id, '_elementor_code', true);
+    $existing_post = get_post($snippet_id);
+    $use_meta = ($existing_meta !== '' || ($existing_post && (string) $existing_post->post_content === ''));
 
     // Preserve raw <style> and <script> tags inside Elementor Custom Code snippets
     $has_kses = function_exists('kses_remove_filters') && function_exists('kses_init_filters');
@@ -325,7 +402,17 @@ function mission_cloud_snippets_update_cb($req) {
         kses_remove_filters();
     }
     try {
-        $updated = wp_update_post($uargs, true);
+        $uargs = array('ID' => $snippet_id);
+        if (!$use_meta) {
+            $uargs['post_content'] = wp_slash($code);
+        }
+        if (array_key_exists('title', $d) && trim((string) $d['title']) !== '') {
+            $uargs['post_title'] = sanitize_text_field($d['title']);
+        }
+        $updated = count($uargs) > 1 ? wp_update_post($uargs, true) : $snippet_id;
+        if ($use_meta && !is_wp_error($updated)) {
+            update_post_meta($snippet_id, '_elementor_code', wp_slash($code));
+        }
     } finally {
         if ($has_kses) {
             kses_init_filters();
@@ -337,7 +424,9 @@ function mission_cloud_snippets_update_cb($req) {
     }
 
     $p = get_post($snippet_id);
-    $saved_code = $p ? (string) $p->post_content : '';
+    $saved_code = $use_meta
+        ? (string) get_post_meta($snippet_id, '_elementor_code', true)
+        : ($p ? (string) $p->post_content : '');
     $flush = !array_key_exists('flushCache', $d) || (bool) $d['flushCache'];
     $caches = $flush ? mission_flush_all_caches() : null;
 
@@ -347,6 +436,7 @@ function mission_cloud_snippets_update_cb($req) {
             'id' => (int) $snippet_id,
             'title' => $p ? (string) $p->post_title : '',
             'status' => $p ? (string) $p->post_status : '',
+            'storage' => $use_meta ? '_elementor_code' : 'post_content',
             'length' => strlen($saved_code),
             'sha256' => hash('sha256', $saved_code),
             'modified' => $p ? (string) $p->post_modified : '',
@@ -388,6 +478,10 @@ function mission_cloud_inventory_cb($req) {
                 'featuredMediaId' => $thumb_id ?: null,
                 'featuredMediaUrl' => $thumb_id ? wp_get_attachment_url($thumb_id) : null,
             );
+            if ($ptype === 'post') {
+                $exp = (string) get_post_meta($p->ID, 'mission_expires_at', true);
+                $row['expiresAt'] = $exp !== '' ? $exp : null;
+            }
             if ($ptype === 'mec-events') {
                 $row['mec'] = array(
                     'startDate' => (string) get_post_meta($p->ID, 'mec_start_date', true),
@@ -526,10 +620,20 @@ function mission_cloud_publish_cb($req) {
             if ($mid > 0) {
                 set_post_thumbnail($post_id, $mid);
             }
+            if (array_key_exists('expiresAt', $d)) {
+                $exp_raw = trim((string) ($d['expiresAt'] ?? ''));
+                if ($exp_raw === '') {
+                    delete_post_meta($post_id, 'mission_expires_at');
+                } elseif (preg_match('/^\d{4}-\d{2}-\d{2}$/', $exp_raw)) {
+                    update_post_meta($post_id, 'mission_expires_at', $exp_raw);
+                }
+            }
+            $saved_exp = (string) get_post_meta($post_id, 'mission_expires_at', true);
             $res['post'] = array(
                 'id' => $post_id,
                 'updated' => true,
                 'status' => get_post_status($post_id),
+                'expiresAt' => $saved_exp !== '' ? $saved_exp : null,
                 'link' => get_permalink($post_id),
                 'editUrl' => admin_url("post.php?post={$post_id}&action=edit"),
             );
@@ -548,10 +652,18 @@ function mission_cloud_publish_cb($req) {
                 if ($mid > 0) {
                     set_post_thumbnail($pid, $mid);
                 }
+                if (array_key_exists('expiresAt', $d)) {
+                    $exp_raw = trim((string) ($d['expiresAt'] ?? ''));
+                    if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $exp_raw)) {
+                        update_post_meta($pid, 'mission_expires_at', $exp_raw);
+                    }
+                }
+                $saved_exp = (string) get_post_meta($pid, 'mission_expires_at', true);
                 $res['post'] = array(
                     'id' => $pid,
                     'updated' => false,
                     'status' => get_post_status($pid),
+                    'expiresAt' => $saved_exp !== '' ? $saved_exp : null,
                     'link' => get_permalink($pid),
                     'editUrl' => admin_url("post.php?post={$pid}&action=edit"),
                 );

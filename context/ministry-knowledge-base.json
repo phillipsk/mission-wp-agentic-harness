@@ -262,6 +262,8 @@
   "homepagePostOrderingPolicy": {
     "homepageCardCount": 4,
     "neverDeletePastEventPosts": true,
+    "autoExpireMetaKey": "mission_expires_at",
+    "autoExpireApiField": "expiresAt (YYYY-MM-DD, day after event ET)",
     "orderBySoonestUpcomingFirst": true,
     "evergreenBackfillPostIds": [
       8516,
