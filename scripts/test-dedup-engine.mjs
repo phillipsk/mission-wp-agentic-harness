@@ -189,4 +189,97 @@ const diffFlyerSameBody = checkPreAiDuplicate([{
 });
 assert.equal(diffFlyerSameBody.isDuplicate, false, "Scenario 13b: Distinct flyerKey must override identical bodyHash");
 
-console.log("OK: All 14 dedup-engine, multi-flyer, PDF, ICS, watch-renewal & boilerplate checks passed!");
+// 14. Emergency heating / virtual shift for Sunday Worship must NOT skip pre-AI
+const virtualEmergency = isRoutineRecurringPreAi({
+  subject: "12/27/26 - VIRTUAL 10:00 AM SUNDAY MORNING WORSHIP SERVICE VIA ZOOM",
+  bodyText: "DUE TO AN EMERGENCY HEATING ISSUE AT CHURCH 10:00 AM (VIRTUAL) SUNDAY WORSHIP SERVICE rather than in the sanctuary.",
+});
+assert.equal(virtualEmergency.skip, false, "Scenario 14a: Emergency heating / virtual worship must NOT skip pre-AI");
+const virtualEmergencyPre = checkPreAiDuplicate(registry, {
+  subject: "12/27/26 - VIRTUAL 10:00 AM SUNDAY MORNING WORSHIP SERVICE VIA ZOOM",
+  plain: "DUE TO AN EMERGENCY HEATING ISSUE AT CHURCH 10:00 AM (VIRTUAL) SUNDAY WORSHIP SERVICE rather than in the sanctuary.",
+  nowMs: NOW,
+});
+assert.equal(virtualEmergencyPre.isDuplicate, false, "Scenario 14b: Emergency virtual worship must bypass pre-AI dup block");
+assert.equal(virtualEmergencyPre.hasOverride, true, "Scenario 14c: Emergency virtual worship must set hasOverride=true");
+
+// 15. Minimal in-person-to-virtual shift must NOT skip pre-AI, while always-Zoom prayer still skips
+const minimalVirtualShift = isRoutineRecurringPreAi({
+  subject: "Virtual Sunday Worship Today via Zoom",
+  bodyText: "",
+});
+assert.equal(minimalVirtualShift.skip, false, "Scenario 15a: Virtual shift of in-person Sunday Worship must NOT skip");
+const routineAlwaysVirtual = isRoutineRecurringPreAi({
+  subject: "Sweet Hour of Prayer",
+  bodyText: "Join on Zoom every Tuesday, Wednesday, and Thursday morning.",
+});
+assert.equal(routineAlwaysVirtual.skip, true, "Scenario 15b: Routine always-Zoom prayer reminder without 'virtual' must still skip");
+
+// 16. Any Sunday + virtual/Zoom email (even without 'worship' or 'emergency') triggers hard override
+const sundayZoom = isRoutineRecurringPreAi({
+  subject: "Sunday Service on Zoom",
+  bodyText: "Join us virtually this Sunday at 10 AM.",
+});
+assert.equal(sundayZoom.skip, false, "Scenario 16a: Sunday + virtual/Zoom must NOT skip pre-AI");
+const sundayZoomPre = checkPreAiDuplicate(registry, {
+  subject: "Sunday Service on Zoom",
+  plain: "Join us virtually this Sunday at 10 AM.",
+  nowMs: NOW,
+});
+assert.equal(sundayZoomPre.hasOverride, true, "Scenario 16b: Sunday + virtual/Zoom must trigger hasOverride=true");
+
+// 17. Snow emergency & heating disruptions bypass routine skip and trigger hard override
+const snowDisruption = checkPreAiDuplicate(registry, {
+  subject: "Tuesday Bible Study - Snow Emergency",
+  plain: "Check details for tonight's service.",
+  nowMs: NOW,
+});
+assert.equal(isRoutineRecurringPreAi({ subject: "Tuesday Bible Study - Snow Emergency" }).skip, false, "Scenario 17a: Snow emergency must NOT skip");
+assert.equal(snowDisruption.hasOverride, true, "Scenario 17b: Snow emergency must trigger hasOverride=true");
+const heatingDisruption = checkPreAiDuplicate(registry, {
+  subject: "Sunday School - Heating Problem",
+  plain: "Please read this building update.",
+  nowMs: NOW,
+});
+assert.equal(isRoutineRecurringPreAi({ subject: "Sunday School - Heating Problem" }).skip, false, "Scenario 17c: Heating problem must NOT skip");
+assert.equal(heatingDisruption.hasOverride, true, "Scenario 17d: Heating problem must trigger hasOverride=true");
+
+// 18. Non-Sunday 'virtual' service surfaces when net-new, deduplicates cleanly when already received
+const netNewVirtualSubj = "Friday Night Virtual Service";
+const netNewVirtualBody = "Join our special Friday night virtual worship gathering on Zoom.";
+assert.equal(
+  isRoutineRecurringPreAi({ subject: netNewVirtualSubj, bodyText: netNewVirtualBody }).skip,
+  false,
+  "Scenario 18a: Non-Sunday 'virtual' email must bypass routine-recurring skip"
+);
+const netNewVirtualPre = checkPreAiDuplicate(registry, {
+  subject: netNewVirtualSubj,
+  plain: netNewVirtualBody,
+  nowMs: NOW,
+});
+assert.equal(netNewVirtualPre.isDuplicate, false, "Scenario 18b: Net-new virtual service must pass pre-AI dedup");
+assert.equal(netNewVirtualPre.hasOverride, false, "Scenario 18c: Non-Sunday virtual without emergency must not force hard override");
+upsertRegistryEntry(registry, {
+  id: "reg-friday-virtual",
+  draftId: "draft-friday-virtual",
+  title: "Friday Night Virtual Service",
+  flyerKey: "cc-flyer:/files/2026/12/friday-virtual.png",
+  subjectKey: netNewVirtualPre.fingerprints.subjectKey,
+  bodyHash: netNewVirtualPre.fingerprints.bodyHash,
+  decisionStatus: "emailed",
+  createdAt: "2026-12-23T12:00:00Z",
+  lastDistributedAt: "2026-12-23T12:00:00Z",
+});
+const repeatVirtualPre = checkPreAiDuplicate(registry, {
+  subject: netNewVirtualSubj,
+  plain: netNewVirtualBody,
+  remoteImageUrl: "https://files.constantcontact.com/files/2026/12/friday-virtual.png",
+  nowMs: NOW,
+});
+assert.equal(repeatVirtualPre.isDuplicate, true, "Scenario 18d: Already-received non-Sunday virtual service must deduplicate at 0 tokens");
+
+// 19. Verify sync-pipeline wires hasMaterialOverride and allowRecurringOverride
+assert.match(syncPipelineSrc, /hasMaterialOverride/, "Scenario 19a: sync-pipeline imports/uses hasMaterialOverride");
+assert.match(syncPipelineSrc, /allowRecurringOverride/, "Scenario 19b: sync-pipeline passes allowRecurringOverride");
+
+console.log("OK: All 19 dedup-engine, virtual/snow/heating/Sunday-virtual & pipeline wiring checks passed!");

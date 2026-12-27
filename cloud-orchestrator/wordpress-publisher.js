@@ -345,6 +345,7 @@ export async function parseMonthlyCalendarOrEmail({
   imageMimeType = "image/jpeg",
   images = [],
   pdfBase64 = "",
+  allowRecurringOverride = false,
 }) {
   const apiKey = resolveGeminiApiKey();
   if (!apiKey) {
@@ -377,6 +378,7 @@ RULES:
    - "special_event" ("isRecurring": false): Dated net-new event or special gathering (1st Sunday Communion, 5th Sunday Fellowship, Shepherd's Kitchen, guest speakers like Elder Joseph C. Black Jr., Youth Service, Candlelight Service, Watch Night, conferences, concerts) -> creates BOTH a WordPress Post and M.E. Calendar Event.
    - "announcement_post" ("isRecurring": false): General non-event church update (Building Fund pledge, BAND App invite, pastoral letter, ministry news without a dated calendar slot) -> creates ONLY a WordPress Post (no M.E. Calendar Event).
    - Always omit private internal-only meetings (Staff/Trustees/Deacon meetings) unless explicitly emphasized for the congregation. If "isMonthlyCalendar" is false and it is not routine recurring weekly clutter, include at least 1 item in "netNewEvents".
+   - OVERRIDE RULE: NEVER classify an email as "recurring_event" if it announces a virtual/Zoom shift (especially on Sunday), snow/weather/heating/building emergency, cancellation, time/location change, or any net-new virtual service — ALWAYS classify those as "special_event" ("isRecurring": false).
 3. PRIVACY & SPEAKER RULE: In "publicSummary" and "title", STRIP regular church participant / lay member names (e.g., Sister X, Brother Y organizing snacks/logistics) while KEEPING clergy members and billed speakers (Bishop, Pastor, Apostle, Elder, First Lady, Evangelist, Minister, featured guest speakers). Always spell the Pastor's name "Bishop Malcolm D. Mitchell" (middle initial D., NEVER O.) and Founder "Apostle Henry A. Moultrie, II".
 4. DATE RECONCILIATION RULE: Resolve relative phrases like "tonight", "today", or "this Sunday" using the email "Date:" header. If an attached flyer image prints a date/time that conflicts with the email Subject (e.g., a copy-pasted old month), prefer the date printed on the attached flyer image and note any conflict.
 5. Return ONLY valid JSON (no markdown fences):
@@ -453,7 +455,7 @@ ${String(bodyText).slice(0, 4500)}`;
         const filtered = [];
         parsed.recurringSummary = Array.isArray(parsed.recurringSummary) ? parsed.recurringSummary : [];
         for (const ev of parsed.netNewEvents) {
-          if (ev.isRecurring || ev.contentType === "recurring_event") {
+          if (!allowRecurringOverride && (ev.isRecurring || ev.contentType === "recurring_event")) {
             if (ev.title && !parsed.recurringSummary.includes(ev.title)) {
               parsed.recurringSummary.push(`${ev.title} (${ev.dateDisplay || "Recurring"})`);
             }

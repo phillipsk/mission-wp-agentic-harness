@@ -6,7 +6,22 @@ export const MAX_RECENT_SKIPPED = 50;
 export const ESTIMATED_TOKENS_PER_EMAIL = 2500;
 
 export const MATERIAL_OVERRIDE_RE =
-  /\b(cancel(?:led|ed|lation)?|no\s+service|postponed|rescheduled|time\s+change|new\s+time|new\s+date|moved\s+to|location\s+change|virtual\s+only|zoom\s+only|weather|snow|inclement|special\s+guest|guest\s+speaker)\b/i;
+  /\b(cancel(?:led|ed|lation)?|no\s+service|postponed|rescheduled|time\s+change|new\s+time|new\s+date|moved\s+to|moved\s+(?:online|virtual(?:ly)?|to\s+zoom)|location\s+change|virtual\s+only|zoom\s+only|weather|snow(?:\s+(?:emergency|storm|day|warning|advisory))?|blizzard|ice\s+storm|inclement|emergency|urgent\s+notice|important\s+notice|broadcast\s+notice|heating(?:\s+(?:issue|problem|outage|failure|system))?|no\s+heat|heat\s+(?:issue|outage|failure|problem)|boiler|furnace|power\s+outage|building\s+(?:issue|closed|closure)|facility\s+issue|no\s+in[\s-]?person|not\s+in[\s-]?person|instead\s+of\s+(?:in[\s-]?person|the\s+sanctuary)|rather\s+than\s+(?:in[\s-]?person|in\s+the\s+sanctuary)|held\s+virtually|special\s+guest|guest\s+speaker)\b/i;
+
+export const IN_PERSON_RECURRING_RE =
+  /\b(sunday(?:\s+(?:morning\s+)?worship|\s+school)?|sanctuary\s+prayer)\b/i;
+
+const VIRTUAL_SHIFT_RE = /\b(virtual(?:ly)?|via\s+zoom|on\s+zoom)\b/i;
+
+export const VIRTUAL_NOTICE_RE = /\bvirtual(?:ly)?\b/i;
+
+export function hasMaterialOverride(text = "") {
+  const str = String(text || "");
+  return (
+    MATERIAL_OVERRIDE_RE.test(str) ||
+    (IN_PERSON_RECURRING_RE.test(str) && VIRTUAL_SHIFT_RE.test(str))
+  );
+}
 
 export const ROUTINE_RECURRING_RE =
   /\b(sunday\s+worship|sunday\s+school|sanctuary\s+prayer|monday\s+morning\s+prayer|weekly\s+prayer\s+line|sweet\s+hour\s+of\s+prayer|tuesday\s+(?:night\s+)?bible\s+study|bible\s+study|covenant\s+partners?)\b/i;
@@ -206,7 +221,10 @@ export function isRoutineRecurringPreAi({ subject = "", bodyText = "" } = {}) {
   if (SPECIAL_EVENT_EXEMPT_RE.test(combined)) {
     return { skip: false, reason: "" };
   }
-  if (MATERIAL_OVERRIDE_RE.test(combined)) {
+  if (hasMaterialOverride(combined)) {
+    return { skip: false, reason: "" };
+  }
+  if (VIRTUAL_NOTICE_RE.test(combined)) {
     return { skip: false, reason: "" };
   }
   if (ROUTINE_RECURRING_RE.test(subj) || ROUTINE_RECURRING_RE.test(bodyLead)) {
@@ -236,7 +254,7 @@ export function checkPreAiDuplicate(
   const subjectKey = normalizeSubjectForDedup(subject);
   const bodyHash = normalizeBodyFingerprint(plain, html);
   const flyerKey = normalizeFlyerKey(remoteImageUrl, imageBase64);
-  const hasOverride = MATERIAL_OVERRIDE_RE.test(`${subject} ${String(plain || "").slice(0, 600)}`);
+  const hasOverride = hasMaterialOverride(`${subject} ${String(plain || "").slice(0, 600)}`);
   const fingerprints = { subjectKey, bodyHash, flyerKey };
 
   if (hasOverride) {

@@ -7,6 +7,7 @@ import {
   checkPostAiDuplicate,
   checkPreAiDuplicate,
   ensureDedupStats,
+  hasMaterialOverride,
   isRoutineRecurringPreAi,
   recordDuplicateHit,
   upsertRegistryEntry,
@@ -233,6 +234,7 @@ Given the source text and optional flyer/event image:
   - "recurring_event" ("isRecurring": true) if it is purely a routine recurring weekly service reminder already on M.E. Calendar (regular Sunday Worship at 12 PM, Monday 6:30 AM Morning Prayer, Tue–Thu 7:00 AM Prayer Line, Tuesday 7:30 PM Bible Study).
   - "special_event" ("isRecurring": false) if it is a net-new dated gathering/service/pantry/conference -> publishes WordPress Post + M.E. Calendar Event.
   - "announcement_post" ("isRecurring": false) if it is a general non-event church update (Building Fund pledge, BAND highlight, community news) -> publishes WordPress Post ONLY.
+- OVERRIDE RULE: NEVER classify an email as "recurring_event" if it announces a virtual/Zoom shift (especially on Sunday), snow/weather/heating/building emergency, cancellation, time/location change, or any net-new virtual service — ALWAYS classify those as "special_event" ("isRecurring": false).
 - PRIVACY & SPEAKER RULE: In "summary" and "title", STRIP regular church participant / lay member names (e.g., Sister X, Brother Y organizing snacks/logistics or personal contact info) while KEEPING clergy members and billed speakers (Bishop, Pastor, Apostle, Elder, First Lady, Evangelist, Minister, featured speakers). Always spell the Pastor's name "Bishop Malcolm D. Mitchell" (middle initial D., NEVER O.) and Founder "Apostle Henry A. Moultrie, II".
 - DATE RECONCILIATION RULE: Resolve relative phrases like "tonight", "today", or "this Sunday" using the email "Date:" header. If an attached flyer image prints a date/time that conflicts with the email Subject (e.g., a stale copy-pasted month), prefer the date printed on the flyer image.
 Return ONLY valid JSON (no markdown fences) with keys:
@@ -869,7 +871,8 @@ export async function watchAndPrepareDrafts({
         const flyerUrls = extractAllFlyerUrlsFromHtml(html, { max: 4 });
         const remoteImageUrl = flyerUrls[0] || "";
         const emailBurstKey = normalizeEmailBurstKey(subject, remoteImageUrl);
-        if (emailBurstKey && seenEmailBursts.has(emailBurstKey)) {
+        const overrideBypass = hasMaterialOverride(`${subject} ${String(plain || msg.snippet || "").slice(0, 600)}`);
+        if (!overrideBypass && emailBurstKey && seenEmailBursts.has(emailBurstKey)) {
           recordDuplicateHit(store.dispatchRegistry, dedupStats, {
             sourceId,
             subject,
@@ -975,6 +978,7 @@ export async function watchAndPrepareDrafts({
           imageMimeType: effectiveImageData?.mimeType || "image/jpeg",
           images: effectiveImages,
           pdfBase64: pdfAttachmentBase64,
+          allowRecurringOverride: Boolean(preAiCheck.hasOverride),
         });
 
         const parsedItemsRaw = calendarCheck.isMonthlyCalendar
@@ -1004,9 +1008,16 @@ export async function watchAndPrepareDrafts({
               }),
             ];
 
-        const parsedItems = parsedItemsRaw.filter(
-          (item) => !item.isRecurring && item.contentType !== "recurring_event"
-        );
+        const parsedItems = preAiCheck.hasOverride
+          ? parsedItemsRaw.map((item) => ({
+              ...item,
+              isRecurring: false,
+              contentType:
+                item.contentType === "announcement_post" ? "announcement_post" : "special_event",
+            }))
+          : parsedItemsRaw.filter(
+              (item) => !item.isRecurring && item.contentType !== "recurring_event"
+            );
 
         for (let idx = 0; idx < parsedItems.length; idx++) {
           const item = parsedItems[idx];
